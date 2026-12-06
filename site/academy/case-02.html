@@ -305,7 +305,7 @@ function bindSound(){const b=document.getElementById('snd');if(!b)return;const s
 /* ---------- constants ---------- */
 const SCENES = [['cover','File'],['briefing','Briefing'],['money','Money'],['blueprint','Blueprint'],['safe','Safe'],['signal','Signal'],['closed','Closed']];
 /* recorded transmissions; null = not filmed yet, shown as a written transmission */
-const TXFILE = {brief:'case02_tx01_briefing', work:'case02_tx02_workshop', safe:null, close:null};
+const TXFILE = {brief:'case02_tx01_briefing', work:'case02_tx02_workshop', safe:'case02_tx03_safe', close:'case02_tx04_closed'};
 
 /* blueprint: an 8-tooth gear, ENG-A1 */
 const GEAR = [[-1,5],[1,5],[2,3],[3,4],[4,3],[3,2],[5,1],[5,-1],[3,-2],[4,-3],[3,-4],[2,-3],[1,-5],[-1,-5],[-2,-3],[-3,-4],[-4,-3],[-3,-2],[-5,-1],[-5,1],[-3,2],[-4,3],[-3,4],[-2,3]];
@@ -602,7 +602,7 @@ function scSafe(){
     <div class="stack">
       <div class="panel"><div class="panel-title"><span>Your tasks</span><span>${count(ids)} / 3</span></div><div class="stack">${qList(ids)}
         ${solved(ids)?`<div class="solved-note"><b>193627.</b> The safe clicks open. Inside: €40,000 in cash, a ledger with a Titan Industries logo on the cover, and a cheap pay-as-you-go phone.</div>`:''}</div></div>
-      ${solved(ids)? transmission('safe','Inspector Bancroft',['Good work, Detective. The safe’s open.','That phone in there is the one Gisela used to call her contacts. It was switched on last night, and three phone masts picked up its signal.','Each mast can tell us roughly how far away the phone was. It can’t tell us which direction.','Draw those distances on the map. Where all three meet, that’s where she was.','Go.']) + after('safe',`<button class="btn" data-go="signal">Trace the phone</button>`) : ''}
+      ${solved(ids)? transmission('safe','Inspector Bancroft',['Good work, Detective. The safe’s open.','That phone in there is the one Gisela used to call her contacts. It was switched on last night, and three phone masts picked up its signal.','Each mast can tell us roughly how far away the phone was. It can’t tell us which direction.','Draw those distances on the map. Where all three meet, that’s where she was.','Go.'],'30 s') + after('safe',`<button class="btn" data-go="signal">Trace the phone</button>`) : ''}
     </div>
   </div>`;
 }
@@ -632,7 +632,7 @@ function scClosed(){
   return `<div class="scene-head"><div class="eyebrow">Case 02 · Closed</div><h2 class="h-scene">Gisela Bergar in custody</h2>
     <p class="lede">Arrested at the harbour warehouse with three crates of fake engine parts.</p></div>
   <div class="stack">
-    ${transmission('close','Inspector Bancroft',['Anton City police went into the harbour warehouse at dawn. Gisela Bergar was there, packing three crates of engine parts.','She’s in custody. The parts are fakes, made to look like PistonCraft originals.','And the ledger from her safe tells us who’s paying. PistonCraft is owned by Titan Industries.','One page has a date, a time and two words: Montague Hall.','Get some rest, Detective. Something big is being planned.'])}
+    ${transmission('close','Inspector Bancroft',['Anton City police went into the harbour warehouse at dawn. Gisela Bergar was there, packing three crates of engine parts.','She’s in custody. The parts are fakes, made to look like PistonCraft originals.','And the ledger from her safe tells us who’s paying. PistonCraft is owned by Titan Industries.','One page has a date, a time and two words: Montague Hall.','Get some rest, Detective. Something big is being planned.'],'42 s')}
     <div class="stats">
       <div class="stat"><span>Case points</span><b>${S.score}</b></div>
       <div class="stat"><span>Rank</span><b style="font-size:15px">${rank(S.score)}</b></div>
