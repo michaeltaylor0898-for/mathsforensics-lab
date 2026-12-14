@@ -41,5 +41,11 @@
   "WORKSHEETS": "https://lab.mathsforensics.com/sheets/",
   "GUIDE_CHECKOUT": "https://www.mathsforensics.com/exam-execution-checkout",
   "MRS_WAITLIST": "https://www.mathsforensics.com/mark-recovery-waitlist",
-  "DATA_PROTECTION": "https://lab.mathsforensics.com/data-protection.html"
+  "DATA_PROTECTION": "https://lab.mathsforensics.com/data-protection.html",
+  "IGCSE_FREE": "https://www.mathsforensics.com/free-igcse-worksheets",
+  "IGCSE_LAB": "https://lab.mathsforensics.com/lab/?view=sheets",
+  "IGCSE_01_Q": "https://lab.mathsforensics.com/sheets/pdf/igcse-01-trig-2d-questions.pdf",
+  "IGCSE_01_S": "https://lab.mathsforensics.com/sheets/pdf/igcse-01-trig-2d-solutions.pdf",
+  "IGCSE_10_Q": "https://lab.mathsforensics.com/sheets/pdf/igcse-10-simultaneous-questions.pdf",
+  "IGCSE_10_S": "https://lab.mathsforensics.com/sheets/pdf/igcse-10-simultaneous-solutions.pdf"
 }

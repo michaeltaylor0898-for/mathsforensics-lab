@@ -7,7 +7,7 @@ out = root / ("out" if os.environ.get("EDITION", "launch") == "launch" else "out
 out.mkdir(exist_ok=True)
 CSS = (src / "style.css").read_text()
 LINKS = json.loads((src / "links.json").read_text())
-PAGES = [("home", "Homepage", "/"), ("academy", "Academy", "/academy"), ("gcse", "GCSE (the Lab)", "/the-lab"), ("schools", "Schools", "/schools"), ("about", "About", "/about"), ("coldcase", "Cold Case", "/cold-case"), ("jumpstart", "A-Level Jumpstart Lab", "/jumpstart-lab"), ("guide", "Exam Execution Guide", "/exam-execution-guide"), ("recovery", "Mark Recovery System", "/mark-recovery-system")]
+PAGES = [("home", "Homepage", "/"), ("academy", "Academy", "/academy"), ("gcse", "GCSE (the Lab)", "/the-lab"), ("schools", "Schools", "/schools"), ("about", "About", "/about"), ("coldcase", "Cold Case", "/cold-case"), ("jumpstart", "A-Level Jumpstart Lab", "/jumpstart-lab"), ("guide", "Exam Execution Guide", "/exam-execution-guide"), ("recovery", "Mark Recovery System", "/mark-recovery-system"), ("igcse", "Free IGCSE worksheets (sign-up page)", "/free-igcse-worksheets"), ("igcsethanks", "Free IGCSE worksheets (thank-you page)", "/free-igcse-worksheets-thanks")]
 PHOTO = '<span>YOUR PHOTO HERE<br>{label}</span>'
 
 def fill(s):

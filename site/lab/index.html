@@ -69,6 +69,7 @@ select.inp{font-family:var(--f-body);font-size:16px}
 .ghost{background:none;border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:10px 16px;font-weight:600;font-size:15px;white-space:nowrap}
 .ghost:hover{color:var(--text);border-color:var(--muted)}
 .ghost.sm{padding:4px 10px;font-size:13px}
+.btn.sm{padding:6px 12px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .stack{display:flex;flex-direction:column;gap:12px}
 .stack label,.grid2 label,.asgform label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted);font-weight:600}
@@ -198,6 +199,11 @@ main.page.narrow{max-width:760px}
 @media (max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel p{margin:0}
+.sheetlist{display:flex;flex-direction:column}
+.sheetrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.sheetrow:first-child{border-top:0}
+.sheetrow .row{flex-wrap:nowrap}
+.sheetrow.lockedrow b{opacity:.75}
 .licence{border-color:var(--blue)}
 .licence.ok{border-color:var(--good)}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 100px 48px;gap:10px;align-items:center;font-size:15px}
@@ -4852,6 +4858,7 @@ const demoStore=(()=>{
       const diagnostics=db.diagnostics.filter(d=>ids.includes(d.user_id));
       return {...c,students,attempts,assignments,diagnostics,roster:db.roster.filter(r=>r.class_id===classId).map(r=>({...r}))};
     },
+    async sheetUrl(path){fail('Sign in to a real account to download the full worksheet pack.')},
     async setDoors(classId,{academy,lab}){const c=db.classes.find(x=>x.id===classId);if(!academy&&!lab) fail('Keep at least one door open.');c.academy_on=!!academy;c.lab_on=!!lab;save()},
     async createAssignment(classId,{topic,target,due_at,title}){
       if(!asgValid(topic)) fail('Choose what to set.');
@@ -5124,6 +5131,11 @@ function supabaseStore(cfg){
       if(c.academy_on){const ap=await sb.rpc('academy_class_progress',{p_class:classId});
         if(!ap.error) for(const x of (ap.data||[])) if(x.user) academy[x.user]=x.topics||{};}
       return {...c,students,attempts,assignments,diagnostics:dg.error?[]:dg.data,roster:ro.error?[]:ro.data,academy};
+    },
+    async sheetUrl(path){
+      const {data,error}=await sb.storage.from('lab-worksheets').createSignedUrl(path,600);
+      if(error||!data) throw new Error('That worksheet could not be opened. If you have the Exam Pass, try signing out and in again.');
+      return data.signedUrl;
     },
     async setDoors(classId,{academy,lab}){
       const ks=academy&&!lab?'ks3':'ks4';
@@ -6329,10 +6341,10 @@ function renderHelp(){
 const ROLE_LABEL={student:'Student',teacher:'Teacher',schooladmin:'School admin',owner:'Owner'};
 const STRAND_SHORT={'Number':'Number','Algebra':'Algebra','Shape, space and measures':'Shape','Data handling and probability':'Data & prob.'};
 const VIEWS={
-  student:[['today','Today'],['practise','Practise'],['marking','Marking'],['casefile','Investigation'],['account','Account'],['help','Help']],
-  teacher:[['classes','My classes'],['practise','Practise'],['marking','Marking'],['account','Account'],['help','Help']],
-  schooladmin:[['school','School licence'],['practise','Practise'],['marking','Marking'],['account','Account'],['help','Help']],
-  owner:[['owner','Licences'],['practise','Practise'],['marking','Marking'],['account','Account'],['help','Help']],
+  student:[['today','Today'],['practise','Practise'],['marking','Marking'],['casefile','Investigation'],['sheets','Worksheets'],['account','Account'],['help','Help']],
+  teacher:[['classes','My classes'],['practise','Practise'],['marking','Marking'],['sheets','Worksheets'],['account','Account'],['help','Help']],
+  schooladmin:[['school','School licence'],['practise','Practise'],['marking','Marking'],['sheets','Worksheets'],['account','Account'],['help','Help']],
+  owner:[['owner','Licences'],['practise','Practise'],['marking','Marking'],['sheets','Worksheets'],['account','Account'],['help','Help']],
 };
 const S={diags:[],run:null,user:null,access:{level:'none'},view:'practise',topic:'pct',band:'all',Q:null,done:false,attempts:[],assignments:[],caseNo:427,streak:0,best:0,teacherClass:null,authTab:'signin'};
 const view=$('#view');
@@ -6385,6 +6397,7 @@ async function afterLogin(){
   S.prevSession=lastSession(S.attempts); // snapshot at sign-in, so "last time" doesn't change as they answer today
   S.view=VIEWS[S.user.role][0][0]; S.teacherClass=null; S.helpTab=null;
   {const qc=new URLSearchParams(location.search).get('class'); if(qc&&S.user.role==='teacher'&&/^[0-9a-f-]{36}$/.test(qc)){S.teacherClass=qc;S.view='classes'}}
+  if(new URLSearchParams(location.search).get('view')==='sheets') S.view='sheets';
   if(!G[S.topic]) S.topic='pct';
   renderShell(); go(S.view);
   refreshReportBadge();
@@ -6499,8 +6512,43 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');i
 function go(v){
   S.view=v; document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.view===v));
   view.onclick=null; view.className=''; stopTimer(); TIMER.start=0;
-  ({today:renderToday,practise:renderPractise,marking:renderMarking,casefile:renderCasefile,account:renderAccount,classes:renderClasses,school:renderSchool,owner:renderOwner,help:renderHelp})[v]();
+  ({today:renderToday,practise:renderPractise,marking:renderMarking,casefile:renderCasefile,sheets:renderSheets,account:renderAccount,classes:renderClasses,school:renderSchool,owner:renderOwner,help:renderHelp})[v]();
   window.scrollTo({top:0});
+}
+
+/* ---------- worksheets: the IGCSE Higher pack (B to A*) ---------- */
+const IGCSE_SHEETS=[
+  ['01-trig-2d','Pythagoras and trigonometry in 2D','Right-angled triangles, elevation, bearings, sine and cosine rules, area',13,50,true],
+  ['02-trig-3d','Pythagoras and trigonometry in 3D','Cuboids, pyramids, wedges and cones: lengths and angles',10,42],
+  ['03-compound-interest','Compound interest and growth','Multipliers, finding the rate, reverse problems, comparing accounts',11,34],
+  ['04-depreciation','Depreciation and percentage change','Decay, reverse percentages, repeated change',11,32],
+  ['05-straight-lines','Straight-line graphs','y = mx + c, parallel and perpendicular lines, perpendicular bisectors',11,32],
+  ['06-quadratic-graphs','Sketching quadratic graphs','Roots, turning points, completing the square, finding equations',9,32],
+  ['07-ratio-proportion','Ratio and proportion','Sharing, combining ratios, direct and inverse proportion',11,33],
+  ['08-algebraic-fractions','Algebraic fractions','Simplify, add, subtract, multiply, divide and solve',11,37],
+  ['09-quadratic-equations','Factorising and solving quadratics','Factorising, the formula, completing the square, problems',11,37],
+  ['10-simultaneous','Simultaneous equations','Linear pairs, context problems, linear with non-linear',10,42,true]
+];
+function renderSheets(){
+  view.className='page';
+  const full=S.access.level==='full';
+  view.innerHTML=`<div class="panel"><span class="eyebrow">IGCSE Higher · grades B to A*</span><h2>The IGCSE worksheet pack</h2>
+    <p>Ten exam-style worksheets that build from grade B to A*, each with full worked solutions and marks. They suit Edexcel 4MA1 and Cambridge 0580. Print them, or work on paper and check your method against the solutions.</p>
+    ${full?'<p class="hint">Your plan includes the whole pack.</p>':`<p class="hint">Two sheets are free. The Exam Pass unlocks all ten.</p><div class="row"><button class="btn" type="button" data-upgrade="pass">Unlock all ten with the Exam Pass</button></div>`}</div>
+  <div class="panel"><div class="sheetlist">${IGCSE_SHEETS.map(([k,t,d,q,m,free])=>{const open=full||free;
+    return `<div class="sheetrow${open?'':' lockedrow'}"><div><b>${t}</b>${free&&!full?' <span class="tag">Free</span>':''}<br><span class="hint">${d} · ${q} questions · ${m} marks</span></div>
+    <div class="row">${open?`<button class="btn sm" data-sheet="${k}|questions">Questions</button><button class="ghost sm" data-sheet="${k}|solutions">Worked solutions</button>`:'<button class="ghost sm" data-upgrade="pass">🔒 Exam Pass</button>'}</div></div>`}).join('')}</div>
+    <p class="formerr" id="sheetErr" hidden></p></div>
+  <div class="panel"><h2>More free worksheets</h2><p>Every GCSE topic in three levels, from grade 4 to grade 9, plus sheets for Years 7 to 9.</p><div class="row"><a class="ghost" href="/sheets/" target="_blank" rel="noopener">GCSE worksheets</a><a class="ghost" href="/sheets/academy/" target="_blank" rel="noopener">Years 7 to 9</a></div></div>`;
+  view.onclick=async e=>{
+    const b=e.target.closest('[data-sheet]'); if(!b) return;
+    const [k,part]=b.dataset.sheet.split('|'), row=IGCSE_SHEETS.find(x=>x[0]===k), file=`igcse-${k}-${part}.pdf`;
+    const err=$('#sheetErr'); err.hidden=true;
+    if(row[5]){window.open('/sheets/pdf/'+file,'_blank','noopener');return}
+    const w=window.open('','_blank');
+    try{const url=await api.sheetUrl('igcse/'+file); if(w) w.location=url; else location.href=url}
+    catch(er){if(w) w.close(); err.textContent=er.message; err.hidden=false}
+  };
 }
 
 /* ---------- practise ---------- */
