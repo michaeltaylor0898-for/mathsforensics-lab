@@ -1688,11 +1688,11 @@ function screenPath() {
     <section class="casefeat" aria-label="Case files">
       <div class="casefeat-hd"><div><div class="eyebrow">Case files · Operation Crossroads</div><h2>Use your maths to crack real cases</h2>
         <p class="muted">Inspector Bancroft briefs you on video. Then you work through the evidence: every answer moves the case on, and every mistake is logged in your forensic report.</p></div></div>
-      <div class="casegrid">${CASES.map(c => { const st = casePlayed(c.n); return `<a class="casetile${caseLocked(c) ? " locked" : ""}" href="${caseHref(c)}"${caseLocked(c) ? ` title="Close Case 01 first"` : ""}>
+      <div class="casegrid">${CASES.map(c => { const st = casePlayed(c.n); return `<a class="casetile${caseLocked(c) ? " locked" : ""}" href="${caseHref(c)}"${caseLocked(c) ? ` title="Close Case ${CASE_PREV[c.n]} first"` : ""}>
         <span class="casetile-img" style="background-image:url('video/${c.poster}')"></span>
         <span class="casetile-body"><span class="strand">Case ${c.n}</span><b>${c.name}</b><span class="muted small">${c.blurb}</span>
         <span class="meta"><span class="chip">${c.maths}</span>${caseChip(c, st)}</span></span></a>`; }).join("")}
-        <div class="casetile soon"><span class="casetile-body"><span class="strand">Case 03</span><b>The Stately Heist</b><span class="muted small">Montague Hall. A new case every month.</span><span class="meta"><span class="chip">Coming soon</span></span></span></div></div>
+        <div class="casetile soon"><span class="casetile-body"><span class="strand">Case 04</span><b>Coming in January</b><span class="muted small">Inspector Bancroft has another file on his desk.</span><span class="meta"><span class="chip">Coming soon</span></span></span></div></div>
     </section>
     <h2 class="eyebrow" style="margin:34px 0 12px">Bronze topics</h2>
     <div class="topics">${TOPICS.map(t => {
@@ -1805,12 +1805,14 @@ const irGame = (sub, topics) => ({ ir: true, name: "The Interrogation", href: IR
 /* ---------- Play: training games linked to topics ---------- */
 const CASES = [
   { n: "01", name: "The Scoby Stop", href: "case-01.html", poster: "case01_tx01_briefing.jpg", maths: "Speed, distance, time · scale", blurb: "Two women run from a stopped car. Six witnesses. Use speed, distance and time to work out which of them saw your suspects." },
-  { n: "02", name: "The Dragon\u2019s Mouth", href: "case-02.html", poster: "case02_tx01_briefing.jpg", maths: "Percentages · coordinates · sequences", blurb: "Follow the money, plot a stolen blueprint, crack a safe and trace a phone across Anton City." }
+  { n: "02", name: "The Dragon\u2019s Mouth", href: "case-02.html", poster: "case02_tx01_briefing.jpg", maths: "Percentages · coordinates · sequences", blurb: "Follow the money, plot a stolen blueprint, crack a safe and trace a phone across Anton City." },
+  { n: "03", name: "The Stately Heist", href: "case-03.html", poster: "case03_tx01_briefing.jpg", maths: "Scale · area · nth term · bearings", blurb: "A two-million-pound engine, a fake and a gala at Montague Hall. Find the swap room, crack the keypad and follow the getaway van." }
 ];
 const LSUF = () => (ACC.on && ACC.learner ? "." + ACC.learner.id : "");
-const caseLocked = c => c.n === "02" && !casePlayed("01").closed;
-const caseHref = c => { const q = []; if (ACC.on && ACC.learner) q.push("l=" + ACC.learner.id); if (c.n === "02" && casePlayed("01").closed) q.push("c1=1"); return (caseLocked(c) ? "case-01.html" : c.href) + (q.length ? "?" + q.join("&") : ""); };
-const caseChip = (c, st) => caseLocked(c) ? `<span class="chip">🔒 Close Case 01 first</span>` : `<span class="chip ${st.closed ? "secured" : "learning"}">${st.closed ? `Closed · ${st.score} pts` : st.open ? "Continue the case" : "Open the case"}</span>`;
+const CASE_PREV = { "02": "01", "03": "02" };
+const caseLocked = c => !!CASE_PREV[c.n] && !casePlayed(CASE_PREV[c.n]).closed;
+const caseHref = c => { const q = []; if (ACC.on && ACC.learner) q.push("l=" + ACC.learner.id); if (CASE_PREV[c.n] && casePlayed(CASE_PREV[c.n]).closed) q.push("c" + (+CASE_PREV[c.n]) + "=1"); return (caseLocked(c) ? "case-" + CASE_PREV[c.n] + ".html" : c.href) + (q.length ? "?" + q.join("&") : ""); };
+const caseChip = (c, st) => caseLocked(c) ? `<span class="chip">🔒 Close Case ${CASE_PREV[c.n]} first</span>` : `<span class="chip ${st.closed ? "secured" : "learning"}">${st.closed ? `Closed · ${st.score} pts` : st.open ? "Continue the case" : "Open the case"}</span>`;
 function caseState(n) { try { const d = JSON.parse(localStorage.getItem("mfa.case." + n + LSUF()) || "null"); if (d && d.closed) return { closed: true, score: d.score }; return { open: !!localStorage.getItem("mfa.case" + n + LSUF()) }; } catch (e) { return {}; } }
 /* a case's progress is kept as topic "case-nn", so it syncs with the account and the teacher can see it */
 function caseSync() {
@@ -1825,7 +1827,7 @@ const casePlayed = n => { const p = STORE.topics["case-" + n]; return p && p.sec
 function acWorkKind(a) { const [, sub, id] = String(a.topic || "").split(":"); return { sub, id }; }
 function acWorkStatus(a) {
   const k = acWorkKind(a);
-  if (k.sub === "case") { const st = casePlayed(k.id); if (k.id === "02" && !casePlayed("01").closed) return ["none", "Close Case 01 first"]; return st.closed ? ["done", `Case closed · ${st.score} points`] : st.open ? ["progress", "Case opened, not closed yet"] : ["none", "Not started"]; }
+  if (k.sub === "case") { const st = casePlayed(k.id); if (CASE_PREV[k.id] && !casePlayed(CASE_PREV[k.id]).closed) return ["none", "Close Case " + CASE_PREV[k.id] + " first"]; return st.closed ? ["done", `Case closed · ${st.score} points`] : st.open ? ["progress", "Case opened, not closed yet"] : ["none", "Not started"]; }
   const p = STORE.topics[k.id] || {};
   if (k.sub === "secure") return p.secured ? ["done", `Secured · ${p.best | 0}/5 in the check`] : (p.checks | 0) ? ["help", `Best ${p.best | 0}/5 so far: you need 4 out of 5`] : (p.learned || p.practised) ? ["progress", "Started: finish with the Check"] : ["none", "Not started"];
   if (p.learned && ((p.practised | 0) >= 5 || p.secured)) return ["done", `Learned · ${p.practised | 0} practised`];
@@ -1855,7 +1857,7 @@ function workPanel() {
     <div class="worklist">${open.map(item).join("")}${done.map(item).join("")}</div></section>`;
 }
 
-const CASE_FOR = { "metric-units": ["01"], "speed-distance-time": ["01"], "scale-drawings": ["01", "02"], "percentages-of-amounts": ["02"], "coordinates": ["02"], "sequences": ["02"], "nth-term": ["02"], "constructions": ["02"] };
+const CASE_FOR = { "metric-units": ["01"], "speed-distance-time": ["01"], "scale-drawings": ["01", "02", "03"], "percentages-of-amounts": ["02"], "coordinates": ["02"], "sequences": ["02", "03"], "nth-term": ["02", "03"], "constructions": ["02"], "area-rectangles": ["03"] };
 const caseCard = c => { const st = casePlayed(c.n); return `<a class="tcard casecard" href="${caseHref(c)}" style="text-decoration:none;color:inherit">
       <span class="strand">Case file ${c.n} · Inspector Bancroft</span><h3>${c.name}</h3><span class="muted small">${c.blurb}</span>
       <span class="meta"><span class="chip">${c.maths}</span>${caseChip(c, st)}</span></a>`; };
@@ -2302,11 +2304,11 @@ async function screenTeach() {
   const row = st => { const tp = st.topics || {}; const sec = bronzeIds.filter(id => tp[id] && tp[id].secured).length;
     const last = Object.values(tp).map(x => x.updated_at).filter(Boolean).sort().pop();
     const cs = n => tp["case-" + n] && tp["case-" + n].secured ? `✓ ${tp["case-" + n].practised | 0} pts` : tp["case-" + n] ? "Started" : "–";
-    return `<tr><td><b>${esc(st.name || "Student")}</b></td><td class="num">${sec} / ${bronzeIds.length}</td><td>${cs("01")}</td><td>${cs("02")}</td><td class="muted small">${last ? new Date(last).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Not yet"}</td></tr>`; };
+    return `<tr><td><b>${esc(st.name || "Student")}</b></td><td class="num">${sec} / ${bronzeIds.length}</td><td>${cs("01")}</td><td>${cs("02")}</td><td>${cs("03")}</td><td class="muted small">${last ? new Date(last).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "Not yet"}</td></tr>`; };
   const card = c => c.academy_on ? `<section class="panel tclass">
       <div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="eyebrow">Academy class · code ${esc(c.code || "")}</div><h2 style="margin:4px 0 0">${esc(c.name)}</h2><span class="muted small">${c.n} student${c.n === 1 ? "" : "s"}</span></div>
       <a class="btn" href="/lab/?class=${c.id}">Set work and see who's done it</a></div>
-      ${c.progress && c.progress.length ? `<div style="overflow-x:auto;margin-top:16px"><table class="ttable"><thead><tr><th>Student</th><th>Bronze topics secured</th><th>Case 01</th><th>Case 02</th><th>Last active</th></tr></thead><tbody>${c.progress.map(row).join("")}</tbody></table></div>`
+      ${c.progress && c.progress.length ? `<div style="overflow-x:auto;margin-top:16px"><table class="ttable"><thead><tr><th>Student</th><th>Bronze topics secured</th><th>Case 01</th><th>Case 02</th><th>Case 03</th><th>Last active</th></tr></thead><tbody>${c.progress.map(row).join("")}</tbody></table></div>`
         : `<p class="muted" style="margin:14px 0 0">No students yet. They sign in to the Academy with their school account and enter the code <b>${esc(c.code || "")}</b>.</p>`}
     </section>` : `<section class="panel tclass off"><div class="row" style="justify-content:space-between;align-items:center;gap:12px"><div><div class="eyebrow">Lab class · GCSE</div><h2 style="margin:4px 0 0">${esc(c.name)}</h2><span class="muted small">${c.n} student${c.n === 1 ? "" : "s"} · the Academy is off for this class</span></div>
       <button class="btn ghost" data-open="${c.id}" data-lab="${c.lab_on === false ? "" : "1"}">Open the Academy for this class</button></div></section>`;

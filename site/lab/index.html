@@ -4117,7 +4117,7 @@ function checkSessions(attempts,topic,since=''){ // [{ref,correct,total,at}]
 
 /* ---------- Academy set work: topic "ac:learn:<topic>", "ac:secure:<topic>" or "ac:case:<nn>". Done in the Academy, tracked from academy_progress ---------- */
 const AC_TOPICS=[["place-value","Place value"],["four-operations","The four operations"],["negative-numbers","Negative numbers"],["rounding","Rounding"],["factors-multiples","Factors, multiples and primes"],["order-of-operations","Order of operations"],["notation","Algebraic notation"],["simplifying","Simplifying expressions"],["substitution","Substitution"],["fractions-of-amounts","Fractions of amounts"],["metric-units","Metric units"],["perimeter","Perimeter"],["area-rectangles","Area of rectangles"],["angle-facts","Angle facts"],["probability-words","Probability words and the scale"],["charts-tables","Tables and charts"]];
-const AC_CASES=[["01","Case 01: The Scoby Stop"],["02","Case 02: The Dragon\u2019s Mouth"]];
+const AC_CASES=[["01","Case 01: The Scoby Stop"],["02","Case 02: The Dragon\u2019s Mouth"],["03","Case 03: The Stately Heist"]];
 const acName=id=>(AC_TOPICS.find(t=>t[0]===id)||[,id])[1], acCase=id=>(AC_CASES.find(c=>c[0]===id)||[,'Case '+id])[1];
 let ACP={}; // Academy progress for the open class: user_id -> {topic: {learned,practised,secured,best,checks}}
 function acStatus(a,uid,now=Date.now()){
