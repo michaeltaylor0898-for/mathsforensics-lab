@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage{mf}
+\settopic{Pythagoras \& trigonometry in 2D}
+\settotal{50}
+\begin{document}
+\wstitle{Pythagoras and Trigonometry in 2D}{Right-angled triangles, elevation, bearings, sine rule, cosine rule and area}
+
+\q{B}{3}{Find the length of the side marked $x$.\par
+\begin{center}\begin{tikzpicture}[scale=.45]
+\draw[thick,navy] (0,0)--(10,0)--(10,6)--cycle; \draw (9.4,0)--(9.4,.6)--(10,.6);
+\node[below] at (5,0) {$x$}; \node[right] at (10,3) {7.2 cm}; \node[above left] at (5,3) {13.6 cm};
+\end{tikzpicture}\end{center}}
+\work{2.2cm}
+
+\q{B}{2}{In triangle $PQR$, angle $PQR = 90\dg$, angle $QPR = 38\dg$ and $PR = 15$ cm. Find the length of $QR$.\par
+\begin{center}\begin{tikzpicture}[scale=.45]
+\coordinate (P) at (0,0); \coordinate (Q) at (9,0); \coordinate (R) at (9,7);
+\draw[thick,navy] (P)--(Q)--(R)--cycle; \draw (8.4,0)--(8.4,.6)--(9,.6);
+\node[below left] at (P) {$P$}; \node[below right] at (Q) {$Q$}; \node[above right] at (R) {$R$};
+\pic[draw,"$38^\circ$",angle eccentricity=1.9,angle radius=.8cm] {angle=Q--P--R};
+\node[above left] at (4.5,3.5) {15 cm};
+\end{tikzpicture}\end{center}}
+\work{2cm}
+
+\q{B}{4}{A ladder 6.5 m long leans against a vertical wall. The foot of the ladder is on horizontal ground, 1.8 m from the wall.\par
+(a) Work out the angle the ladder makes with the ground.\par
+(b) How far up the wall does the ladder reach?}
+\work{3cm}
+
+\q{A}{4}{From a point $A$ on level ground, 40 m from the foot of a tower, the angle of elevation of the top of the tower is $27\dg$.\par
+(a) Find the height of the tower.\par
+(b) Jo walks 15 m directly towards the tower. Find the new angle of elevation of the top of the tower.}
+\work{3.2cm}
+
+\q{A}{3}{In triangle $ABC$, angle $A = 48\dg$, angle $B = 71\dg$ and $BC = 9.4$ cm. Find the length of $AC$.}
+\work{2.4cm}
+
+\q{A}{3}{Find the length of the side marked $a$.\par
+\begin{center}\begin{tikzpicture}[scale=.5]
+\coordinate (A) at (0,0); \coordinate (B) at (5.8,0); \coordinate (C) at ({7.3*cos(112)},{7.3*sin(112)});
+\draw[thick,navy] (A)--(B)--(C)--cycle;
+\pic[draw,"$112^\circ$",angle eccentricity=1.7,angle radius=.6cm] {angle=B--A--C};
+\node[below] at (2.9,0) {5.8 cm}; \node[left] at ($(A)!.5!(C)$) {7.3 cm}; \node[above right] at ($(B)!.5!(C)$) {$a$};
+\end{tikzpicture}\end{center}}
+\work{2.4cm}
+
+\q{A}{3}{A triangle has sides of length 8 cm, 11 cm and 14 cm. Find the size of its largest angle.}
+\work{2.4cm}
+
+\q{A}{2}{Find the area of a triangle with sides of 9.2 cm and 6.5 cm and an angle of $57\dg$ between them.}
+\work{1.8cm}
+
+\q{A*}{5}{A ship sails 14 km from port $A$ on a bearing of $065\dg$ to a point $B$. It then sails 9 km on a bearing of $160\dg$ to a point $C$.\par
+(a) Show that angle $ABC = 85\dg$.\par
+(b) Find the distance $AC$.\par
+(c) Find the bearing of $C$ from $A$.}
+\work{4.5cm}
+
+\q{A*}{4}{In triangle $ABC$, $BC = 8$ cm, $AC = 11$ cm and angle $BAC = 38\dg$.\par
+Find the two possible sizes of angle $ABC$. Explain why there are two answers.}
+\work{3.2cm}
+
+\q{A*}{5}{In triangle $PQR$, $PQ = x$ cm, $PR = 2x$ cm and angle $QPR = 40\dg$. The area of the triangle is 35 cm$^2$.\par
+(a) Find the value of $x$.\par
+(b) Hence find the length of $QR$.}
+\work{4cm}
+
+\q{A*}{3}{In triangle $ABC$, $AB = 5$ cm, $AC = 8$ cm and angle $BAC = 60\dg$.\par
+Without a calculator, show that $BC = 7$ cm.}
+\workonly{2.5cm}
+
+\q{A*}{9}{A field is in the shape of a quadrilateral $ABCD$. $AB = 120$ m, $BC = 85$ m, $AD = 95$ m, angle $ABC = 104\dg$ and angle $CAD = 52\dg$.\par
+(a) Find the length of the diagonal $AC$.\par
+(b) Find the size of angle $BAC$.\par
+(c) Find the total area of the field. Give your answer to the nearest 10 m$^2$.\par
+\begin{center}\begin{tikzpicture}[scale=.036]
+\coordinate (A) at (0,0); \coordinate (B) at (120,0);
+\coordinate (C) at ($(B)+({85*cos(180-104)},{85*sin(180-104)})$);
+\coordinate (D) at ({95*cos(82.4)},{95*sin(82.4)});
+\draw[thick,navy] (A)--(B)--(C)--(D)--cycle; \draw[navy,dashed] (A)--(C);
+\node[below left] at (A) {$A$}; \node[below right] at (B) {$B$}; \node[above right] at (C) {$C$}; \node[above left] at (D) {$D$};
+\node[below] at (60,0) {120 m}; \node[right] at ($(B)!.5!(C)$) {85 m}; \node[left] at ($(A)!.5!(D)$) {95 m};
+\pic[draw,"$104^\circ$",angle eccentricity=1.6,angle radius=.45cm] {angle=C--B--A};
+\pic[draw,"$52^\circ$",angle eccentricity=1.6,angle radius=.75cm] {angle=C--A--D};
+\end{tikzpicture}\end{center}}
+\work{4.5cm}
+
+% ------------------------------------------------------------
+\solutions
+
+\sol{$x^2 = 13.6^2 - 7.2^2 = 184.96 - 51.84 = 133.12$ \mk{M1 M1}\\
+$x = \sqrt{133.12} = 11.537\ldots$ \quad \ans{$x = 11.5$ cm} \mk{A1}}
+
+\sol{$\sin 38\dg = \dfrac{QR}{15}$ so $QR = 15\sin 38\dg = 9.2349\ldots$ \mk{M1}\\ \ans{$QR = 9.23$ cm} \mk{A1}}
+
+\sol{(a) $\cos\theta = \dfrac{1.8}{6.5}$ so $\theta = \cos^{-1}(0.2769\ldots) = 73.92\ldots$ \mk{M1}\quad\ans{$73.9\dg$} \mk{A1}\\
+(b) $h = \sqrt{6.5^2 - 1.8^2} = \sqrt{39.01} = 6.2458\ldots$ \mk{M1}\quad\ans{6.25 m} \mk{A1}}
+
+\sol{(a) $h = 40\tan 27\dg = 20.381\ldots$ \mk{M1}\quad\ans{20.4 m} \mk{A1}\\
+(b) New distance $= 40 - 15 = 25$ m. $\tan\theta = \dfrac{20.381}{25}$ \mk{M1}\\ $\theta = 39.188\ldots$ \quad\ans{$39.2\dg$} \mk{A1}\\
+{\small Keep the unrounded height in your calculator for part (b).}}
+
+\sol{$BC$ is opposite angle $A$ and $AC$ is opposite angle $B$, so by the sine rule
+$\dfrac{AC}{\sin 71\dg} = \dfrac{9.4}{\sin 48\dg}$ \mk{M1}\\
+$AC = \dfrac{9.4\sin 71\dg}{\sin 48\dg} = 11.959\ldots$ \mk{M1}\quad\ans{$AC = 12.0$ cm} \mk{A1}}
+
+\sol{Cosine rule: $a^2 = 7.3^2 + 5.8^2 - 2(7.3)(5.8)\cos 112\dg$ \mk{M1}\\
+$a^2 = 86.93 + 31.721\ldots = 118.65\ldots$ \mk{M1}\quad $a = 10.892\ldots$ \quad\ans{$a = 10.9$ cm} \mk{A1}\\
+{\small $\cos 112\dg$ is negative, so the term $-2bc\cos A$ adds on.}}
+
+\sol{The largest angle is opposite the longest side (14 cm).\\
+$\cos C = \dfrac{8^2 + 11^2 - 14^2}{2\times 8\times 11} = \dfrac{-11}{176} = -0.0625$ \mk{M1 M1}\\
+$C = \cos^{-1}(-0.0625) = 93.58\ldots$ \quad\ans{$93.6\dg$} \mk{A1}}
+
+\sol{Area $= \tfrac12 ab\sin C = \tfrac12\times 9.2\times 6.5\times\sin 57\dg = 25.076\ldots$ \mk{M1}\quad\ans{25.1 cm$^2$} \mk{A1}}
+
+\sol{(a) At $B$ the north line is parallel to the north line at $A$, so the bearing back to $A$ is $065\dg + 180\dg = 245\dg$.\\
+Angle $ABC = 245\dg - 160\dg = 85\dg$ \mk{M1 A1}\\
+(b) $AC^2 = 14^2 + 9^2 - 2(14)(9)\cos 85\dg = 277 - 21.963\ldots = 255.03\ldots$ \mk{M1}\\
+$AC = 15.969\ldots$ \quad\ans{16.0 km} \mk{A1}\\
+(c) $\dfrac{\sin BAC}{9} = \dfrac{\sin 85\dg}{15.969\ldots}$ so angle $BAC = 34.15\ldots\dg$\\
+Bearing $= 065\dg + 34.15\dg = 099.15\ldots\dg$ \quad\ans{$099\dg$} \mk{B1}}
+
+\sol{$\dfrac{\sin B}{11} = \dfrac{\sin 38\dg}{8}$ \mk{M1}\quad so $\sin B = \dfrac{11\sin 38\dg}{8} = 0.84653\ldots$ \mk{A1}\\
+$B = 57.8\dg$ \ or \ $B = 180\dg - 57.8\dg = 122.2\dg$ \mk{A1}\\
+Both work because $38\dg + 122.2\dg < 180\dg$: the side of 8 cm can swing to two different positions (the ambiguous case). \mk{B1}}
+
+\sol{(a) Area $= \tfrac12 \times x \times 2x \times \sin 40\dg = x^2\sin 40\dg = 35$ \mk{M1}\\
+$x^2 = \dfrac{35}{\sin 40\dg} = 54.45\ldots$ so $x = 7.379\ldots$ \mk{M1}\quad\ans{$x = 7.38$} \mk{A1}\\
+(b) $QR^2 = x^2 + (2x)^2 - 2(x)(2x)\cos 40\dg = x^2(5 - 4\cos 40\dg) = 105.40\ldots$ \mk{M1}\\
+$QR = 10.266\ldots$ \quad\ans{$QR = 10.3$ cm} \mk{A1}}
+
+\sol{$BC^2 = 5^2 + 8^2 - 2(5)(8)\cos 60\dg$ \mk{M1}\\
+$= 25 + 64 - 80\times\tfrac12$ \mk{M1}\quad $= 89 - 40 = 49$, so $BC = \sqrt{49} = 7$ cm \mk{A1}}
+
+\sol{(a) $AC^2 = 120^2 + 85^2 - 2(120)(85)\cos 104\dg = 21\,625 + 4935.2\ldots = 26\,560.2\ldots$ \mk{M1}\\
+$AC = 162.97\ldots$ \quad\ans{$AC = 163$ m} \mk{A1}\\
+(b) $\dfrac{\sin BAC}{85} = \dfrac{\sin 104\dg}{162.97\ldots}$ \mk{M1}\quad $\sin BAC = 0.50607\ldots$, angle $BAC = 30.40\ldots$ \quad\ans{$30.4\dg$} \mk{A1}\\
+(c) Area $ABC = \tfrac12(120)(85)\sin 104\dg = 4948.5\ldots$ m$^2$ \mk{M1}\\
+Area $ACD = \tfrac12(162.97\ldots)(95)\sin 52\dg = 6100.2\ldots$ m$^2$ \mk{M1 M1}\\
+Total $= 11\,048.7\ldots$ \mk{A1}\quad\ans{11\,050 m$^2$} \mk{B1}}
+\end{document}

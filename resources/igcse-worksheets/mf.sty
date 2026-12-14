@@ -1,0 +1,58 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mf}[2026/12/14 Maths Forensics worksheets]
+\RequirePackage[a4paper,top=22mm,bottom=20mm,left=18mm,right=18mm,headheight=14pt]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{xcolor,tikz,pgfplots,fancyhdr,enumitem,needspace,array,multicol,tcolorbox}
+\usetikzlibrary{angles,quotes,calc,arrows.meta,patterns,decorations.markings}
+\pgfplotsset{compat=1.18}
+\definecolor{navy}{HTML}{0B122C}\definecolor{cyan}{HTML}{0097A7}\definecolor{mfred}{HTML}{D7263D}
+\definecolor{gB}{HTML}{2E9E5B}\definecolor{gA}{HTML}{1E6FD9}\definecolor{gS}{HTML}{B8323F}\definecolor{soft}{HTML}{EEF4FB}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\topic}{}\newcommand{\settopic}[1]{\renewcommand{\topic}{#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\bfseries\color{navy}MATHS \textcolor{cyan}{FORENSICS}\ \textmd{\textcolor{navy!70}{· IGCSE Higher · \topic}}}
+\fancyhead[R]{\small\color{navy!70}Grades B to A*}
+\fancyfoot[L]{\scriptsize\color{navy!60}mathsforensics.com}
+\fancyfoot[R]{\scriptsize\color{navy!60}Page \thepage}
+\renewcommand{\headrulewidth}{0.6pt}\renewcommand{\headrule}{\color{navy}\hrule height\headrulewidth}
+
+% title block
+\newcommand{\wstitle}[2]{%
+  {\color{navy}\fontsize{22}{26}\selectfont\bfseries #1\par}\vspace{2pt}
+  {\color{navy!75}\large #2\par}\vspace{8pt}
+  {\color{navy}Name: \rule{7.5cm}{0.4pt}\hfill Class: \rule{3cm}{0.4pt}\hfill Date: \rule{2.6cm}{0.4pt}\par}\vspace{6pt}
+  \begin{tcolorbox}[colback=soft,colframe=cyan,boxrule=0.8pt,arc=3pt,left=6pt,right=6pt,top=4pt,bottom=4pt]
+  \small\color{navy}\textbf{Instructions.} Show all your working: most marks are for method. Give answers to 3 significant figures unless the question says otherwise, and angles to 1 decimal place. Diagrams are \textbf{not} drawn to scale. The questions get harder as you go:
+  \gradetag{B}\ \gradetag{A}\ \gradetag{A*}. Total: \textbf{\totalmarks\ marks}.
+  \end{tcolorbox}\vspace{2pt}}
+
+\newcommand{\gradetag}[1]{%
+  \def\tmp{#1}\def\tB{B}\def\tA{A}%
+  \ifx\tmp\tB\def\gc{gB}\else\ifx\tmp\tA\def\gc{gA}\else\def\gc{gS}\fi\fi
+  \tikz[baseline=(t.base)]\node[fill=\gc,text=white,rounded corners=2pt,inner sep=2pt,font=\scriptsize\bfseries](t){\strut #1};}
+
+% questions
+\newcounter{qn}
+\newcommand{\q}[3]{% grade, marks, text
+  \Needspace{7\baselineskip}\stepcounter{qn}\vspace{6pt}
+  \noindent\begin{minipage}[t]{0.06\linewidth}{\color{navy}\large\bfseries\theqn}\end{minipage}%
+  \begin{minipage}[t]{0.94\linewidth}\gradetag{#1}\hfill{\small\color{navy!70}(#2 mark\ifnum#2>1 s\fi)}\par\vspace{2pt}#3\end{minipage}\par}
+\newcommand{\work}[1]{\par\vspace*{#1}\hfill{\small\color{navy!70}Answer:}\ \rule{5.5cm}{0.4pt}\par\vspace{4pt}{\color{navy!15}\hrule}}
+\newcommand{\workonly}[1]{\par\vspace*{#1}{\color{navy!15}\hrule}}
+
+% solutions
+\newcommand{\solutions}{\newpage{\color{navy}\fontsize{18}{22}\selectfont\bfseries Worked solutions\par}\vspace{2pt}{\small\color{navy!70}M = method mark, A = accuracy mark, B = independent mark. Accept equivalent methods.\par}\vspace{6pt}\setcounter{qn}{0}}
+\newcommand{\sol}[1]{\Needspace{5\baselineskip}\stepcounter{qn}\vspace{8pt}{\color{navy}\bfseries Question \theqn}\par\vspace{2pt}\begin{minipage}{\linewidth}#1\end{minipage}\par}
+\newcommand{\mk}[1]{\hfill{\small\bfseries\color{cyan}#1}}
+\newcommand{\ans}[1]{\colorbox{soft}{\color{navy}\bfseries #1}}
+\newcommand{\totalmarks}{0}
+\newcommand{\settotal}[1]{\renewcommand{\totalmarks}{#1}}
+\newcommand{\dg}{^\circ}
+\newcommand{\blankaxes}{\begin{center}\begin{tikzpicture}[scale=.5]\draw[->,navy!60] (-5,0)--(5,0) node[right]{$x$};\draw[->,navy!60] (0,-4)--(0,4.2) node[above]{$y$};\node[below left,navy!60,font=\small] at (0,0){$O$};\end{tikzpicture}\end{center}}
+\newcommand{\sketch}[5]{% xmin xmax ymin ymax plots
+ \begin{tikzpicture}\begin{axis}[width=6.2cm,height=5.4cm,axis lines=middle,xmin=#1,xmax=#2,ymin=#3,ymax=#4,xlabel=$x$,ylabel=$y$,ticks=none,clip=false,every axis plot/.style={thick,cyan,samples=100}]#5\end{axis}\end{tikzpicture}}

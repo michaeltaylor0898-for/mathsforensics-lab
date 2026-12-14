@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage{mf}
+\settopic{Pythagoras \& trigonometry in 3D}
+\settotal{42}
+% oblique cuboid: \cuboid{length}{depth}{height}
+\newcommand{\cuboid}[3]{%
+ \coordinate (A) at (0,0); \coordinate (B) at (#1,0); \coordinate (C) at ($(B)+(.55*#2,.4*#2)$); \coordinate (D) at ($(A)+(.55*#2,.4*#2)$);
+ \coordinate (E) at (0,#3); \coordinate (F) at ($(B)+(0,#3)$); \coordinate (G) at ($(C)+(0,#3)$); \coordinate (H) at ($(D)+(0,#3)$);
+ \draw[thick,navy] (A)--(B)--(C)--(G)--(H)--(E)--cycle (B)--(F)--(G) (E)--(F);
+ \draw[navy,dashed] (A)--(D)--(C) (D)--(H);
+ \foreach \p/\pos in {A/below left,B/below right,C/right,D/left,E/left,F/below right,G/above right,H/above left}{\node[\pos,font=\small] at (\p) {$\p$};}}
+\begin{document}
+\wstitle{Pythagoras and Trigonometry in 3D}{Diagonals, lengths and angles in cuboids, pyramids, cones and prisms}
+
+\q{B}{2}{The diagram shows a cuboid $ABCDEFGH$ with $AB = 8$ cm, $BC = 6$ cm and $CG = 5$ cm. Find the length of the diagonal $AG$.\par
+\begin{center}\begin{tikzpicture}[scale=.45]\cuboid{8}{6}{5}\draw[mfred,thick] (A)--(G);
+\node[below] at (4,0) {8 cm}; \node[below right] at ($(B)!.5!(C)$) {6 cm}; \node[right] at ($(C)!.5!(G)$) {5 cm};\end{tikzpicture}\end{center}}
+\work{2cm}
+
+\q{B}{3}{For the same cuboid, find the angle between the diagonal $AG$ and the base $ABCD$.}
+\work{2.4cm}
+
+\q{B}{3}{A box is a cuboid measuring 20 cm by 15 cm by $h$ cm. A thin rod of length 32 cm fits exactly along the space diagonal of the box. Find $h$.}
+\work{2.4cm}
+
+\q{A}{5}{A pyramid $VABCD$ has a square base $ABCD$ of side 10 cm. The vertex $V$ is 12 cm vertically above the centre $M$ of the base.\par
+(a) Find the length of the sloping edge $VA$.\par
+(b) Find the angle between $VA$ and the base.\par
+(c) Find the angle between the triangular face $VBC$ and the base.\par
+\begin{center}\begin{tikzpicture}[scale=.38]
+\coordinate (A) at (0,0); \coordinate (B) at (10,0); \coordinate (C) at (14,3.5); \coordinate (D) at (4,3.5); \coordinate (M) at (7,1.75); \coordinate (V) at (7,12);
+\draw[thick,navy] (A)--(B)--(C)--(V)--cycle (V)--(B); \draw[navy,dashed] (A)--(D)--(C) (D)--(V) (V)--(M) (A)--(C);
+\foreach \p/\pos in {A/below left,B/below right,C/right,D/left,V/above,M/below}{\node[\pos,font=\small] at (\p) {$\p$};}
+\node[below] at (5,0) {10 cm};\end{tikzpicture}\end{center}}
+\work{4cm}
+
+\q{A}{4}{A cone has base radius 4.5 cm and slant height 11 cm.\par
+(a) Find the vertical height of the cone.\par
+(b) Find the angle between the slant height and the base.}
+\work{3cm}
+
+\q{A}{4}{$ABCDEF$ is a wedge. The base $ABCD$ is a horizontal rectangle with $AB = 12$ cm and $BC = 7$ cm. $CF$ and $DE$ are vertical edges of length 4 cm.\par
+Find the length of $AF$ and the angle that $AF$ makes with the base $ABCD$.\par
+\begin{center}\begin{tikzpicture}[scale=.45]
+\coordinate (A) at (0,0); \coordinate (B) at (12,0); \coordinate (C) at (15.5,2.8); \coordinate (D) at (3.5,2.8); \coordinate (F) at (15.5,6.8); \coordinate (E) at (3.5,6.8);
+\draw[thick,navy] (A)--(B)--(C)--(F)--(E)--cycle (B)--(F); \draw[navy,dashed] (A)--(D)--(C) (D)--(E); \draw[mfred,thick] (A)--(F);
+\foreach \p/\pos in {A/below left,B/below right,C/right,D/above left,E/above left,F/above right}{\node[\pos,font=\small] at (\p) {$\p$};}
+\node[below] at (6,0) {12 cm}; \node[below right] at ($(B)!.5!(C)$) {7 cm}; \node[right] at ($(C)!.5!(F)$) {4 cm};\end{tikzpicture}\end{center}}
+\work{3.5cm}
+
+\q{A*}{4}{Use the cuboid from Question 1 ($AB = 8$ cm, $BC = 6$ cm, $CG = 5$ cm).\par
+Find the angle between the diagonal $AG$ and the face $ABFE$.}
+\work{3.2cm}
+
+\q{A*}{4}{Use the cuboid from Question 1. $M$ is the midpoint of $FG$.\par
+Find the length of $AM$ and the angle between $AM$ and the base $ABCD$.}
+\work{3.2cm}
+
+\q{A*}{5}{A vertical mast $TC$ stands with its foot $C$ on horizontal ground. Point $A$ is on the ground 120 m due west of $C$, and the angle of elevation of $T$ from $A$ is $32\dg$. Point $B$ is on the ground 200 m due south of $A$.\par
+(a) Find the height of the mast.\par
+(b) Find the angle of elevation of $T$ from $B$.}
+\work{4cm}
+
+\q{A*}{8}{A cuboid has a square base of side $x$ cm and height 9 cm. The space diagonal is 15 cm.\par
+(a) Show that $x = 6\sqrt 2$.\par
+(b) $P$ is the centre of the top face. Find the angle between $PA$ and the base, where $A$ is a vertex of the base.\par
+(c) Find the angle between the space diagonal and the base.}
+\work{4.5cm}
+
+% ------------------------------------------------------------
+\solutions
+\sol{$AC^2 = 8^2 + 6^2 = 100$, \quad $AG^2 = AC^2 + CG^2 = 100 + 25 = 125$ \mk{M1}\\ $AG = \sqrt{125} = 11.18\ldots$ \quad\ans{11.2 cm} \mk{A1}}
+
+\sol{$AC = 10$ cm is the projection of $AG$ on the base, and triangle $ACG$ has a right angle at $C$. \mk{M1}\\
+$\tan\theta = \dfrac{CG}{AC} = \dfrac{5}{10}$ \mk{M1}\quad $\theta = 26.56\ldots$ \quad\ans{$26.6\dg$} \mk{A1}}
+
+\sol{$32^2 = 20^2 + 15^2 + h^2$ \mk{M1}\quad $h^2 = 1024 - 400 - 225 = 399$ \mk{M1}\quad $h = 19.97\ldots$ \quad\ans{$h = 20.0$} \mk{A1}}
+
+\sol{(a) $AC = \sqrt{10^2 + 10^2} = 10\sqrt2$, so $AM = 5\sqrt2 = 7.071\ldots$ \mk{M1}\\
+$VA = \sqrt{12^2 + (5\sqrt2)^2} = \sqrt{194} = 13.92\ldots$ \quad\ans{13.9 cm} \mk{A1}\\
+(b) $\tan\theta = \dfrac{12}{5\sqrt2}$ \mk{M1}\quad $\theta = 59.49\ldots$ \quad\ans{$59.5\dg$} \mk{A1}\\
+(c) Use the midpoint $N$ of $BC$: $MN = 5$ cm. $\tan\phi = \dfrac{12}{5}$, $\phi = 67.38\ldots$ \quad\ans{$67.4\dg$} \mk{B1}}
+
+\sol{(a) $h = \sqrt{11^2 - 4.5^2} = \sqrt{100.75} = 10.03\ldots$ \mk{M1}\quad\ans{10.0 cm} \mk{A1}\\
+(b) $\cos\theta = \dfrac{4.5}{11}$ \mk{M1}\quad $\theta = 65.85\ldots$ \quad\ans{$65.9\dg$} \mk{A1}}
+
+\sol{$AC = \sqrt{12^2 + 7^2} = \sqrt{193}$ \mk{M1}\quad $AF = \sqrt{193 + 4^2} = \sqrt{209} = 14.45\ldots$ \quad\ans{$AF = 14.5$ cm} \mk{A1}\\
+$F$ is directly above $C$, so the angle is $FAC$: $\sin\theta = \dfrac{4}{\sqrt{209}}$ \mk{M1}\quad $\theta = 16.06\ldots$ \quad\ans{$16.1\dg$} \mk{A1}}
+
+\sol{The projection of $G$ onto face $ABFE$ is $F$, so the angle is $GAF$, with a right angle at $F$. \mk{M1}\\
+$AF = \sqrt{8^2 + 5^2} = \sqrt{89} = 9.433\ldots$, \ $GF = 6$ \mk{M1}\\
+$\tan\theta = \dfrac{6}{\sqrt{89}}$ \mk{M1}\quad $\theta = 32.45\ldots$ \quad\ans{$32.5\dg$} \mk{A1}}
+
+\sol{$M$ is 3 cm from $F$ along $FG$. Its projection on the base is $N$, the midpoint of $BC$.\\
+$AN = \sqrt{8^2 + 3^2} = \sqrt{73}$, \ $AM = \sqrt{73 + 5^2} = \sqrt{98} = 9.899\ldots$ \mk{M1}\quad\ans{$AM = 9.90$ cm} \mk{A1}\\
+$\sin\theta = \dfrac{5}{\sqrt{98}}$ \mk{M1}\quad $\theta = 30.33\ldots$ \quad\ans{$30.3\dg$} \mk{A1}}
+
+\sol{(a) $TC = 120\tan 32\dg = 74.98\ldots$ \mk{M1}\quad\ans{75.0 m} \mk{A1}\\
+(b) Triangle $ABC$ is right-angled at $A$: $BC = \sqrt{200^2 + 120^2} = 233.23\ldots$ m \mk{M1}\\
+$\tan\theta = \dfrac{74.98\ldots}{233.23\ldots}$ \mk{M1}\quad $\theta = 17.82\ldots$ \quad\ans{$17.8\dg$} \mk{A1}}
+
+\sol{(a) $x^2 + x^2 + 9^2 = 15^2$ \mk{M1}\quad $2x^2 = 144$, \ $x^2 = 72$ \mk{M1}\quad $x = \sqrt{72} = \sqrt{36\times2} = 6\sqrt2$ \mk{A1}\\
+(b) The base diagonal is $\sqrt{2}\,x = 12$, so the point below $P$ is 6 cm from $A$. \mk{M1}\\
+$\tan\theta = \dfrac{9}{6}$ \mk{M1}\quad $\theta = 56.30\ldots$ \quad\ans{$56.3\dg$} \mk{A1}\\
+(c) $\sin\phi = \dfrac{9}{15}$ \mk{M1}\quad $\phi = 36.86\ldots$ \quad\ans{$36.9\dg$} \mk{A1}}
+\end{document}
