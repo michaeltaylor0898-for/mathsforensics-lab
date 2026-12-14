@@ -305,7 +305,7 @@ function bindSound(){const b=document.getElementById('snd');if(!b)return;const s
 /* ---------- constants ---------- */
 const SCENES = [['cover','File'],['briefing','Briefing'],['plans','Floor plan'],['code','Keypad'],['route','Getaway'],['closed','Closed']];
 /* recorded transmissions; null = not filmed yet, shown as a written transmission */
-const TXFILE = {brief:null, code:null, route:null, close:null};
+const TXFILE = {brief:'case03_tx01_briefing', code:'case03_tx02_code', route:'case03_tx03_getaway', close:'case03_tx04_closed'};
 
 /* floor plan of Montague Hall: plan centimetres, scale 1 cm : 2 m */
 const ROOMS = [
@@ -546,7 +546,7 @@ function scPlans(){
 }
 function scCode(){
   const ids=['c1','c2','c3','c4'];
-  const tx = transmission('code','Inspector Bancroft',TX.code,'31 s');
+  const tx = transmission('code','Inspector Bancroft',TX.code,'30 s');
   if(!S.tx.code) return `<div class="scene-head"><div class="eyebrow">Step 3 · The keypad</div><h2 class="h-scene">Incoming transmission</h2></div><div class="stack" style="max-width:860px">${tx}${after('code',`<button class="btn" data-go="code">Read the keypad log</button>`)}</div>`;
   return `<div class="scene-head"><div class="eyebrow">Step 3 · The keypad</div><h2 class="h-scene">Crack the pattern</h2>
     <p class="lede">The display case code changes every hour. Security has the codes from 16:00 to 20:00. Find the pattern before 21:00.</p></div>
