@@ -1271,6 +1271,11 @@ a.gsw.labback { display: inline-flex; align-items: center; }
 .dailycard { flex-direction: row; text-align: left; justify-content: flex-start; }
 .dshow { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 6px 0 10px; }
 
+.levelbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 6px 0 16px; }
+.levelbar .lvl { display: inline-flex; gap: 8px; align-items: baseline; padding: 9px 16px; border-radius: 999px; border: 2px solid var(--line); color: var(--muted); text-decoration: none; font-weight: 600; }
+.levelbar .lvl b { color: var(--text); }
+.levelbar .lvl.on { border-color: var(--cyan); color: var(--text); background: rgba(0,252,241,.1); }
+.levelbar .lvl:hover { border-color: var(--cyan); }
 </style>
 <script>
 /* Settings. The Supabase key is the publishable one (safe in a web page); never put the secret key here. */
@@ -11443,7 +11448,7 @@ function classCard(g) {
 /* a student whose teacher has paused games sees this holding page instead of the games list */
 function pausedHome(last) {
   const L = gamesLock(), [h, p] = lockWords(L);
-  set(`<div class="row spread homebar">${brand(planLabel())}<a class="btn quiet labback" href="${esc(LAB_URL)}">← Back to the Lab</a></div>
+  set(`<div class="row spread homebar">${brand(planLabel())}<a class="btn quiet labback" href="${esc(LAB_URL)}">← Back to the Lab</a></div>${levelBar()}
     <div class="tape"></div>
     <section class="panel center lockpanel pausedhome"><div class="lockicon" aria-hidden="true">🔒</div><span class="eyebrow">Incident Room · set by your teacher</span>
       <h1>${esc(h)}</h1><p>${p}</p>
@@ -11469,7 +11474,7 @@ function signIn() {
   const showUpgrade = gating() && !soloUnlimited();
   const byId = id => GAMES.find(g => g.id === id);
   if (gamesLock()) return pausedHome(canRejoin ? last : null);
-  set(`<div class="row spread homebar">${brand(liveConfigured() ? planLabel() : undefined)}<a class="btn quiet labback" href="${esc(LAB_URL)}">← Back to the Lab</a></div>
+  set(`<div class="row spread homebar">${brand(liveConfigured() ? planLabel() : undefined)}<a class="btn quiet labback" href="${esc(LAB_URL)}">← Back to the Lab</a></div>${levelBar()}
     <div class="tape"></div>
     <section class="panel joinhero">
       <div><span class="eyebrow">Got a game code?</span><h2>Type the code to join</h2>
@@ -12911,13 +12916,15 @@ app.addEventListener("click", e => {
 }, true);
 
 /* ================= ACADEMY CLASS GAMES HOME ================= */
-const ACAD_GAMES = ["interrogation", "rapid"];
+const ACAD_GAMES = ["interrogation", "rapid", "inquiry", "lineup", "trail"];
+/* which class: GCSE (this page) or KS3 (the Academy copy). Codes only work in their own room. */
+const levelBar = () => `<nav class="levelbar" aria-label="Which class are you playing with?"><span class="muted small">Which class?</span><a class="lvl${ACAD ? "" : " on"}" href="/incident-room/"${ACAD ? "" : ' aria-current="page"'}><b>GCSE</b> Years 10 and 11</a><a class="lvl${ACAD ? " on" : ""}" href="/academy/games.html"${ACAD ? ' aria-current="page"' : ""}><b>KS3</b> Years 7 to 9</a></nav>`;
 /* words on shared screens that name the Incident Room */
 const acadWords = html => html.replace(/go to <b>([^<]*)<\/b> and type the code/g, "open <b>$1</b>, tap <b>Class games</b> and type the code").replace(/Back to (the )?Incident Room/g, "Back to class games").replace(/Incident Room home page/g, "Academy class games page")
   .replace(/the Incident Room/g, "the Academy").replace(/Incident Room/g, "Academy");
 function acadHome(err = "") {
   stopTimer(); S.pad = null; S.iv = null;
-  set(`<div class="row spread homebar">${brand()}<a class="btn quiet labback" href="${ACAD_HOME}">← Back to the Academy</a></div>
+  set(`<div class="row spread homebar">${brand()}<a class="btn quiet labback" href="${ACAD_HOME}">← Back to the Academy</a></div>${levelBar()}
     <section class="panel ac-join"><span class="eyebrow">Playing with your class?</span><h2>Join a class game</h2>
       <p class="muted">Type the 6-digit code your teacher shows on the board.</p>
       <form id="acJoin" class="row" novalidate><input id="acCode" class="field ac-code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off" aria-label="Game code"><button class="btn primary big" type="submit">Join</button></form>
@@ -12934,6 +12941,9 @@ function acadHome(err = "") {
         <button class="ac-game" id="acHostIv">${gameIcon("interrogation", "sm")}<b>The Interrogation tournament</b><span>Qualifiers, quarter-finals, semi-finals and a final, in one lesson or as homework over a week.</span></button>
         <button class="ac-game" id="acHostRr">${gameIcon("rapid", "sm")}<b>Rapid Response, live</b><span>Everyone answers on their own tablet, with a live leaderboard.</span></button>
         <button class="ac-game" id="acTeams">${gameIcon("rapid", "sm")}<b>Team showdown</b><span>2 to 4 teams on mini whiteboards, scored on the board.</span></button>
+        <button class="ac-game" id="acLi">${gameIcon("inquiry", "sm")}<b>Line of Inquiry</b><span>Red v Blue claim hexagons. The first unbroken line across the board wins.</span></button>
+        <button class="ac-game" id="acLn">${gameIcon("lineup", "sm")}<b>The Lineup</b><span>Red v Blue, four in a row. Get half your team right to drop a counter.</span></button>
+        <button class="ac-game" id="acCt">${gameIcon("trail", "sm")}<b>Case Trail</b><span>Teams roll round a trail of topics, claim squares and charge rent.</span></button>
       </div></section>`);
   const code = document.getElementById("acCode"), errEl = document.getElementById("acErr");
   code.oninput = () => { code.value = code.value.replace(/\D/g, "").slice(0, 6); errEl.textContent = ""; };
@@ -12944,6 +12954,9 @@ function acadHome(err = "") {
   document.getElementById("acHostIv").onclick = () => { Sound.unlock(); ivHostSetup(); };
   document.getElementById("acHostRr").onclick = () => { Sound.unlock(); hostSetup(); };
   document.getElementById("acTeams").onclick = () => { Sound.unlock(); teamSetup(); };
+  document.getElementById("acLi").onclick = () => { Sound.unlock(); liHostSetup(); };
+  document.getElementById("acLn").onclick = () => { Sound.unlock(); lnHostSetup(); };
+  document.getElementById("acCt").onclick = () => { Sound.unlock(); ctHostSetup(); };
 }
 /* ================= START ================= */
 (async () => {
