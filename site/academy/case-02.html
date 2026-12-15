@@ -704,7 +704,9 @@ window.addEventListener('hashchange',teacherCheck);
 let saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){}
 if(saved && saved.scene){ S=Object.assign(fresh(), saved); S.tx=Object.assign(fresh().tx, saved.tx||{}); }
 const C1OK=(()=>{try{const d=JSON.parse(localStorage.getItem('mfa.case.01'+SUF)||'null');if(d&&d.closed)return true}catch(_){}return new URLSearchParams(location.search).get('c1')==='1'||location.hash==='#teacher'})();
-if(!C1OK && !(saved && saved.scene && saved.scene!=='cover')){
+const PASSOK=(()=>{if(!/(^|\.)mathsforensics\.com$/.test(location.hostname)||/academy-pilot/.test(location.pathname)||location.hash==='#teacher')return true;try{return localStorage.getItem('mfa.pass')==='1'}catch(_){return false}})();
+if(!PASSOK){ location.replace('index.html#case-02'); }
+else if(!C1OK && !(saved && saved.scene && saved.scene!=='cover')){
   document.getElementById('steps').innerHTML='';
   app.innerHTML=`<section class="cover"><div>
     <div class="eyebrow">Operation Crossroads · Case 02</div>

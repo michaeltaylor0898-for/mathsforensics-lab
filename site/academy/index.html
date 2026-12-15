@@ -1688,10 +1688,10 @@ function screenPath() {
     <section class="casefeat" aria-label="Case files">
       <div class="casefeat-hd"><div><div class="eyebrow">Case files · Operation Crossroads</div><h2>Use your maths to crack real cases</h2>
         <p class="muted">Inspector Bancroft briefs you on video. Then you work through the evidence: every answer moves the case on, and every mistake is logged in your forensic report.</p></div></div>
-      <div class="casegrid">${CASES.map(c => { const st = casePlayed(c.n); return `<a class="casetile${caseLocked(c) ? " locked" : ""}" href="${caseHref(c)}"${caseLocked(c) ? ` title="Close Case ${CASE_PREV[c.n]} first"` : ""}>
+      <div class="casegrid">${CASES.map(c => { const st = casePlayed(c.n); return `<a class="casetile${caseLocked(c) || !casePass(c) ? " locked" : ""}" href="${casePass(c) ? caseHref(c) : "#case-" + c.n}"${caseLocked(c) ? ` title="Close Case ${CASE_PREV[c.n]} first"` : ""}>
         <span class="casetile-img" style="background-image:url('video/${c.poster}')"></span>
         <span class="casetile-body"><span class="strand">Case ${c.n}</span><b>${c.name}</b><span class="muted small">${c.blurb}</span>
-        <span class="meta"><span class="chip">${c.maths}</span>${caseChip(c, st)}</span></span></a>`; }).join("")}
+        <span class="meta"><span class="chip">${c.maths}</span>${!caseLocked(c) && !casePass(c) ? `<span class="chip">🔒 Academy Pass</span>` : caseChip(c, st)}</span></span></a>`; }).join("")}
         <div class="casetile soon"><span class="casetile-body"><span class="strand">Case 04</span><b>Coming in January</b><span class="muted small">Inspector Bancroft has another file on his desk.</span><span class="meta"><span class="chip">Coming soon</span></span></span></div></div>
     </section>
     <h2 class="eyebrow" style="margin:34px 0 12px">Bronze topics</h2>
@@ -1705,7 +1705,7 @@ function screenPath() {
     <p class="muted small" style="margin-top:14px">All ${TOPICS.length} Bronze topics are ready. <a href="#map">See the full KS3 curriculum map</a>: ${Object.values(MAP).flat().length} topics from Bronze to Platinum.</p>
     <h2 class="eyebrow" style="margin:34px 0 12px">Training games</h2>
     <div class="topics">${Object.entries(GAMES).flatMap(([tid, gs]) => gs.filter(g => !g.ir).map(g => `<a class="tcard" href="${g.href}" style="text-decoration:none;color:inherit">
-      <span class="strand">${g.tag} · ${esc(TOPIC(tid).name)}</span><h3>${g.name}</h3>
+      <span class="strand">${g.tag} · ${esc((TOPIC(tid) || {}).name || tid.charAt(0).toUpperCase() + tid.slice(1).replace(/-/g, " "))}</span><h3>${g.name}</h3>
       <span class="muted small">${g.blurb}</span>
       <span class="meta"><span class="chip">${g.meta}</span><span class="chip learning">Play</span></span></a>`)).join("")}</div>
     <h2 class="eyebrow" style="margin:34px 0 12px">Class games</h2>
@@ -1860,7 +1860,7 @@ function workPanel() {
 const CASE_FOR = { "metric-units": ["01"], "speed-distance-time": ["01"], "scale-drawings": ["01", "02", "03"], "percentages-of-amounts": ["02"], "coordinates": ["02"], "sequences": ["02", "03"], "nth-term": ["02", "03"], "constructions": ["02"], "area-rectangles": ["03"] };
 const caseCard = c => { const st = casePlayed(c.n); return `<a class="tcard casecard" href="${caseHref(c)}" style="text-decoration:none;color:inherit">
       <span class="strand">Case file ${c.n} · Inspector Bancroft</span><h3>${c.name}</h3><span class="muted small">${c.blurb}</span>
-      <span class="meta"><span class="chip">${c.maths}</span>${caseChip(c, st)}</span></a>`; };
+      <span class="meta"><span class="chip">${c.maths}</span>${!caseLocked(c) && !casePass(c) ? `<span class="chip">🔒 Academy Pass</span>` : caseChip(c, st)}</span></a>`; };
 const GAMES = {
   "simplifying": [{ name: "Evidence Locker", href: "like-terms.html", tag: "Algebra", blurb: "Sort every term into the right locker, then total each one to write the expression in its simplest form. Three levels, up to x², xy and minus signs.", meta: "3 levels · 10 cases" }, irGame("KA", "algebra")],
   "factors-multiples": [{ name: "The Suspect's Vault", href: "vault.html", tag: "Number and algebra", blurb: "Crack five suspects' vaults before the alarm: sequences, prime factor trees and index laws, then spin the combination dial and name the culprit.", meta: "3 levels · 5 vaults" }],
@@ -2057,9 +2057,11 @@ function tabCheck(t) {
    Signing in happens on the Lab (same site, same session), which sends people back here.
    ============================================================ */
 const CFG = { supabaseUrl: "https://duvxykqlrekqhfvsvnrj.supabase.co", supabaseAnonKey: "sb_publishable_llHxDDCcByPpdbi5G2Hqtg_DqGcnuHn",
-              academyCheckoutUrl: "" };   // fill in when the Academy Pass checkout exists in Systeme.io
+              academyCheckoutUrl: "https://www.mathsforensics.com/academy-checkout" };
 const LIVE = /(^|\.)mathsforensics\.com$/.test(location.hostname) && !/academy-pilot/.test(location.pathname);
 const SIGN_IN_URL = "/lab/?return=academy";
+const CASE_FREE = new Set(["01"]);
+const casePass = c => !LIVE || CASE_FREE.has(c.n) || isStaff() || !!(ACC.on && ACC.access && ACC.access.level === "full");
 const FREE_TOPICS = new Set(["place-value", "notation", "fractions-of-amounts", "perimeter", "probability-words", "charts-tables"]);
 const DEVICE_STORE = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } })();
 const ACC = { on: false, ready: !LIVE, sb: null, me: null, learner: null, access: null, synced: {}, state: "saved", err: null };
@@ -2090,6 +2092,7 @@ async function accLoadMe() {
   const me = await rpc("academy_me");
   if (!me || !me.signed_in) { ACC.me = null; return; }
   ACC.me = me;
+  try { if (["teacher", "schooladmin", "owner"].includes(me.role)) localStorage.setItem("mfa.pass", "1"); } catch (e) {}
   if (me.role === "parent") {
     let id = null; try { id = sessionStorage.getItem("mfa.child"); } catch (e) {}
     const kid = me.children.find(c => c.id === id);
@@ -2100,6 +2103,7 @@ async function accUse(l) {
   const { data, error } = await ACC.sb.from("academy_progress").select("topic,learned,practised,streak,secured,best,checks,secured_at").eq("learner_id", l.id);
   if (error) throw new Error(error.message);
   ACC.learner = l; ACC.access = l.access || { level: "free" }; ACC.on = true; ACC.synced = {}; ACC.state = "saved";
+  try { if (ACC.access.level === "full") localStorage.setItem("mfa.pass", "1"); else localStorage.removeItem("mfa.pass"); } catch (e) {}
   STORE = { name: l.first_name, topics: {} };
   data.forEach(r => { const { topic, ...rest } = r; STORE.topics[topic] = rest; ACC.synced[topic] = pj(rest); });
   try { if (ACC.me && ACC.me.role === "parent") sessionStorage.setItem("mfa.child", l.id); } catch (e) {}
@@ -2280,7 +2284,7 @@ function lockedPanel(t) {
     : (ACC.me.spare_passes | 0) ? `<p class="muted" style="margin:0">You have an Academy Pass waiting. Add your child to this account and the pass unlocks every topic for them.</p><div class="row"><a class="btn" href="#add-child">Add my child</a></div>`
     : `<p class="muted" style="margin:0">Ask a parent to get you an Academy Pass, or ask your teacher to open the Academy for your class.</p>`;
   return `<section class="panel stack" style="max-width:640px;margin-top:18px"><div class="row" style="gap:10px;align-items:center"><span class="lockico">${LOCK}</span><div class="h3" style="margin:0">Part of the Academy Pass</div></div>
-    <p style="margin:0">${esc(t.name)} isn't one of the free topics.</p>${what}
+    <p style="margin:0">${esc(t.name)} ${t.why || "isn't one of the free topics."}</p>${what}
     <div><a class="linkbtn" href="#path">Back to the free topics</a></div></section>`;
 }
 function alertMsg(m) { const d = document.createElement("div"); d.className = "fb no"; d.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;z-index:50"; d.innerHTML = `<b>Something went wrong</b>${esc(m)}`; document.body.appendChild(d); setTimeout(() => d.remove(), 6000); }
@@ -2339,6 +2343,12 @@ function route() {
   } else if (LIVE && !deviceMode()) { screenWelcome(); return; }
   if (!STORE.name) { screenName(); return; }
   // routes: #path, #t-<topic-id>-<learn|practise|play|check>
+  const cm = location.hash.match(/^#case-(\d\d)$/), cc = cm && CASES.find(x => x.n === cm[1]);
+  if (cc) {
+    if (casePass(cc)) { location.replace(caseHref(cc)); return; }
+    app.innerHTML = `<nav class="crumbs"><a href="#path">Bronze pathway</a><span>›</span><span>Case files</span></nav><h1 class="h1" style="margin-top:8px">Case ${cc.n}: ${esc(cc.name)}</h1>${lockedPanel({ name: "Case " + cc.n, why: "is part of the Academy Pass. Case 01 is free, and the pass opens every case, including the new ones as they arrive." })}`;
+    window.scrollTo(0, 0); return;
+  }
   const m = location.hash.match(/^#t-([a-z0-9-]+)-(learn|practise|play|check)$/);
   if (m && TOPIC(m[1])) screenTopic(m[1], m[2]);
   else if (location.hash === "#map") screenMap();
