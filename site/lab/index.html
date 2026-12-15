@@ -47,6 +47,7 @@ nav{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);bo
 nav:empty{display:none}
 nav button{background:none;border:0;padding:7px 13px;border-radius:7px;font-weight:600;font-size:15px;color:var(--muted)}
 nav button[aria-selected="true"]{background:var(--blue);color:#fff}
+nav a.navir{padding:7px 13px;border-radius:7px;font-weight:600;font-size:15px;color:var(--cyan,#00B8C4);text-decoration:none;white-space:nowrap;border:1px solid currentColor;margin-left:6px}nav a.navir:hover{background:rgba(0,184,196,.12)}
 #who{display:flex;align-items:center;gap:8px;font-size:15px}
 #who:empty{display:none}
 .whoname{font-weight:700}
@@ -407,7 +408,7 @@ ol.model li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align
 
 /* five tabs fit on a phone */
 nav button{white-space:nowrap}
-@media (max-width:600px){nav{max-width:100%;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{padding:7px 7px;font-size:13.5px}nav{gap:2px}.navwrap{width:100%}}
+@media (max-width:600px){nav{max-width:100%;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button,nav a.navir{padding:7px 7px;font-size:13.5px}nav{gap:2px}.navwrap{width:100%}}
 .casenotes .chips{margin-bottom:2px}
 
 /* teacher work in the welcome panel */
@@ -6504,7 +6505,7 @@ function alertBox(msg){const p=document.createElement('p');p.className='toast';p
 /* ---------- shell ---------- */
 function renderShell(){
   {const w=document.querySelector('header .wm small');if(w)w.textContent='LAB · GCSE MATHS'}
-  $('#nav').innerHTML=VIEWS[S.user.role].map(([k,l])=>`<button role="tab" data-view="${k}" aria-selected="${S.view===k}">${l}</button>`).join('');
+  $('#nav').innerHTML=VIEWS[S.user.role].map(([k,l])=>`<button role="tab" data-view="${k}" aria-selected="${S.view===k}">${l}</button>`).join('')+`<a class="navir" href="${S.user.role==='student'?'/incident-room/?join':'/incident-room/'}" title="Live class games">${S.user.role==='student'?'Join a game':'Incident Room'} <span aria-hidden="true">↗</span></a>`;
   $('#who').innerHTML=`<button class="ghost sm reportbtn" type="button" data-feedback title="Report a bug, a wrong mark or send an idea">⚑ <span>Report a problem</span></button>${isFreeIndividual()?'<button class="upgradepill" type="button" data-upgrade="pass" title="Unlock every topic until your exams">⭐ Upgrade</button>':''}<span class="whoname">${esc(S.user.name)}</span><span class="tag">${isFreeIndividual()?'Free plan':ROLE_LABEL[S.user.role]}</span><button class="link" id="signout">Sign out</button>`;
   $('#signout').onclick=signOut;
 }
