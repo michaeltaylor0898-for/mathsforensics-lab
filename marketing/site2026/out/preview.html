@@ -312,6 +312,22 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mf .sitefoot a.brand img.logoimg{height:64px}
 @container (max-width:720px){.mf a.brand img.logoimg{height:50px}.mf .sitehd a.brand .wm{font-size:16px}.mf .sitehd a.brand .wm small{font-size:9px}}
 
+/* Bancroft case files */
+.mf .cases{background:radial-gradient(1200px 500px at 50% 0%,rgba(255,90,110,.10),transparent 70%),var(--ink2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mf .casegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.mf .casecard{background:var(--panel);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.mf .casecard h3{font-family:var(--fd);font-size:19px;margin:16px 18px 4px}
+.mf .casecard p{margin:0 18px 18px;font-size:15px;color:var(--soft)}
+.mf .casecard p.cm{margin:0 18px 10px;font-family:var(--fm);font-size:12px;letter-spacing:.04em;color:var(--cyan)}
+.mf .cvid{position:relative;aspect-ratio:16/9;background:#070C20;border-bottom:1px solid var(--line2)}
+.mf .cvid video{width:100%;height:100%;object-fit:cover;display:block}
+.mf .cno{position:absolute;left:10px;top:10px;font-family:var(--fm);font-weight:700;font-size:11px;letter-spacing:.16em;color:var(--red);border:2px solid var(--red);border-radius:5px;padding:3px 7px;background:rgba(11,18,44,.85);pointer-events:none}
+.mf .casecard.soon{border-style:dashed}
+.mf .sealed{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--fm);font-size:12px;letter-spacing:.18em;color:var(--muted);background:repeating-linear-gradient(45deg,#0B122C 0 14px,#0E1636 14px 28px)}
+.mf .sealed b{font-family:var(--fd);font-size:22px;letter-spacing:.06em;color:var(--amber);margin-top:8px;border:2px solid var(--amber);padding:4px 12px;border-radius:6px;transform:rotate(-6deg)}
+@container (max-width:980px){.mf .casegrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:560px){.mf .casegrid{grid-template-columns:1fr}}
+
 </style>
 <nav class="pnav" aria-label="Pages"><a href="#home" data-p="home">Homepage</a><a href="#academy" data-p="academy">Academy</a><a href="#gcse" data-p="gcse">GCSE (the Lab)</a><a href="#schools" data-p="schools">Schools</a><a href="#about" data-p="about">About</a><a href="#coldcase" data-p="coldcase">Cold Case</a><a href="#jumpstart" data-p="jumpstart">A-Level Jumpstart Lab</a><a href="#guide" data-p="guide">Exam Execution Guide</a><a href="#recovery" data-p="recovery">Mark Recovery System</a><a href="#igcse" data-p="igcse">Free IGCSE worksheets (sign-up page)</a><a href="#igcsethanks" data-p="igcsethanks">Free IGCSE worksheets (thank-you page)</a></nav>
 <main class="pg" id="pg-home" hidden>
@@ -342,8 +358,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div>
     <span class="eb">Maths Forensics HQ · Years 7 to 11</span>
     <h1>Every lost mark is <em>evidence.</em></h1>
-    <p class="lede">Maths Forensics HQ finds where your child's maths marks go, names the mistake behind each one, and fixes it. From the first week of Year 7 to the last GCSE paper.</p>
-    <div class="cta"><a class="btn" target="_top" href="#home-paths">Find your path</a><a class="btn ghost" target="_top" href="https://lab.mathsforensics.com/incident-room/?play=pursuit">Play Hot Pursuit free</a></div>
+    <p class="lede">Inspector Bancroft's case files and the Academy for Years 7 to 9. The Lab and Forensic Marking for GCSE. One place that finds where your child's maths marks go, names the mistake behind each one, and fixes it.</p>
+    <div class="cta"><a class="btn" target="_top" href="#cases">Watch a case</a><a class="btn ghost" target="_top" href="https://www.mathsforensics.com/free-paper">Free GCSE paper</a></div>
     <div class="proof"><span><b>280</b> GCSE scripts analysed</span><span><b>Over a decade</b> of GCSE teaching</span><span>Tested <b>every day</b> in real classrooms</span></div>
   </div>
   <div class="file replay" aria-label="Example: Forensic Marking of a student's working">
@@ -361,10 +377,26 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 </div></section>
 </div>
 <div class="mf">
+<section class="cases" id="cases"><div class="w">
+  <div class="head"><span class="eb">Inspector Bancroft's case files · Years 7 to 9</span><h2>Your child solves the crime. The maths is the evidence.</h2><p>Each case is a short mystery briefed by Inspector Bancroft on video. Students crack it with real KS3 maths, and every right answer moves the investigation on. A wrong answer gets a clue, not a dead end.</p></div>
+  <div class="casegrid">
+    <div class="casecard"><div class="cvid"><video src="https://lab.mathsforensics.com/academy/video/case01_tx01_briefing.mp4" poster="https://lab.mathsforensics.com/academy/video/case01_tx01_briefing.jpg" controls playsinline preload="none" aria-label="Case 01 briefing from Inspector Bancroft"></video><span class="cno">CASE 01</span></div>
+      <h3>The Scoby Stop</h3><p class="cm">Speed, distance, time · scale</p><p>Two women run from a stopped car. Six witnesses. Work out which of them really saw the suspects.</p></div>
+    <div class="casecard"><div class="cvid"><video src="https://lab.mathsforensics.com/academy/video/case02_tx01_briefing.mp4" poster="https://lab.mathsforensics.com/academy/video/case02_tx01_briefing.jpg" controls playsinline preload="none" aria-label="Case 02 briefing"></video><span class="cno">CASE 02</span></div>
+      <h3>The Dragon's Mouth</h3><p class="cm">Percentages · coordinates · sequences</p><p>Follow the money, plot a stolen blueprint, crack a safe and trace a phone across Anton City.</p></div>
+    <div class="casecard"><div class="cvid"><video src="https://lab.mathsforensics.com/academy/video/case03_tx01_briefing.mp4" poster="https://lab.mathsforensics.com/academy/video/case03_tx01_briefing.jpg" controls playsinline preload="none" aria-label="Case 03 briefing from Inspector Bancroft"></video><span class="cno">CASE 03</span></div>
+      <h3>The Stately Heist</h3><p class="cm">Scale · area · nth term · bearings</p><p>A two-million-pound engine, a fake and a gala at Montague Hall. Find the swap room and crack the keypad.</p></div>
+    <div class="casecard soon"><div class="cvid"><span class="sealed">CASE 04<b>Sealed</b></span></div>
+      <h3>A new officer joins</h3><p class="cm">Coming in January</p><p>Cases 04 and 05 bring a new detective to the squad. Close the first three cases to be ready.</p></div>
+  </div>
+  <div class="cta" style="justify-content:center;margin-top:30px"><a class="btn" target="_top" href="https://lab.mathsforensics.com/academy/">Open Case 01</a><a class="btn ghost" target="_top" href="#academy">See the Academy</a></div>
+</div></section>
+</div>
+<div class="mf">
 <section class="alt" id="home-paths"><div class="w">
   <div class="head"><span class="eb">Find your path</span><h2>One HQ. A door for every stage.</h2><p>Every student, parent and teacher signs in to the same place. Choose where you start.</p></div>
   <div class="doors">
-    <a class="door acad" target="_top" href="#academy"><span class="who">Years 7 to 9 · KS3</span><h3>The Academy</h3><p>Step-by-step KS3 maths, with worked examples, games and Bronze to Platinum awards.</p><span class="price"><b>£39</b><span>12 months →</span></span></a>
+    <a class="door acad" target="_top" href="#academy"><span class="who">Years 7 to 9 · KS3</span><h3>The Academy</h3><p>Step-by-step KS3 maths, Inspector Bancroft's case files, games and Bronze to Platinum awards.</p><span class="price"><b>£39</b><span>12 months →</span></span></a>
     <a class="door gcse" target="_top" href="#gcse"><span class="who">Years 10 and 11 · GCSE</span><h3>The Lab</h3><p>GCSE practice, Forensic Marking and full papers that show exactly where the marks go.</p><span class="price"><b>from £49</b><span>Until the exams →</span></span></a>
     <a class="door school" target="_top" href="#schools"><span class="who">Teachers and schools</span><h3>We're a school</h3><p>The Academy, the Lab and live class games for the whole department, Years 7 to 11. Licences, trials and data protection, all in one place.</p><span class="price"><b>For schools</b><span>See everything →</span></span></a>
   </div>
