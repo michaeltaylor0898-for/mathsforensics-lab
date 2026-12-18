@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maths Forensics HQ</title>
+<meta name="description" content="The Maths Forensics app: join a class game, open the Lab or the Academy, and play the case files.">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0B122C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maths Forensics">
+<link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+<link rel="icon" href="/app/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Josefin+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --ink:#0B122C;--ink2:#070C20;--panel:#111A3D;--panel2:#16214B;--line:#26336A;--text:#E8ECF8;--muted:#9AA6CC;
+  --cyan:#00FCF1;--blue:#1B36FF;--apricot:#FFB86B;--red:#FF5A6E;
+  --fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Josefin Sans","Segoe UI",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font:400 17px/1.45 var(--fb);-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{max-width:720px;margin:0 auto;padding:16px 18px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none}
+.brand svg{width:34px;height:39px}
+.brand b{font:800 15px/1.1 var(--fd);letter-spacing:.02em}
+.brand b span{display:block;color:var(--cyan)}
+.who{font:600 13px/1 var(--fm);letter-spacing:.06em;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:9px 12px;cursor:pointer}
+.who:focus-visible,.tile:focus-visible,.btn:focus-visible,input:focus-visible,.pick:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+h1{font:800 clamp(24px,6vw,32px)/1.15 var(--fd);margin:4px 0 6px}
+h2{font:700 13px/1 var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);margin:26px 0 12px}
+.sub{color:var(--muted);margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.join{border-color:var(--apricot);background:linear-gradient(160deg,rgba(255,184,107,.10),transparent 60%),var(--panel)}
+.join h3{font:800 19px/1.2 var(--fd);margin:0 0 4px}
+.join p{margin:0 0 14px;color:var(--muted);font-size:15.5px}
+.joinrow{display:flex;gap:10px}
+.joinrow input{flex:1;min-width:0;font:700 26px/1 var(--fm);letter-spacing:.3em;text-align:center;padding:14px 8px;border-radius:12px;border:2px solid var(--line);background:var(--ink2);color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 17px/1 var(--fb);padding:15px 20px;border-radius:12px;border:0;background:var(--cyan);color:var(--ink);text-decoration:none;cursor:pointer}
+.btn.apricot{background:var(--apricot)}
+.btn.ghost{background:none;color:var(--text);border:2px solid var(--line)}
+.err{color:var(--red);font-size:15px;min-height:20px;margin:8px 0 0}
+.room{font-size:14px;color:var(--muted);margin:10px 0 0}
+.room button{background:none;border:0;color:var(--cyan);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:10px;min-height:128px;padding:16px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);color:var(--text);text-decoration:none;position:relative}
+.tile:active{transform:scale(.98)}
+.tile .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(0,252,241,.12);color:var(--cyan)}
+.tile .ic svg{width:24px;height:24px}
+.tile b{font:800 15.5px/1.2 var(--fd)}
+.tile span{font-size:14.5px;color:var(--muted);line-height:1.3}
+.tile.hot{border-color:var(--cyan)}
+.tile.k .ic{background:rgba(255,184,107,.14);color:var(--apricot)}
+.picks{display:grid;gap:12px}
+.pick{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:18px;border-radius:16px;background:var(--panel2);border:2px solid var(--line);color:var(--text);cursor:pointer;font:inherit}
+.pick b{display:block;font:800 18px/1.2 var(--fd);color:var(--text)}
+.pick span{color:var(--muted);font-size:15px}
+.pick .ic{flex:none;width:54px;height:54px;border-radius:13px;display:grid;place-items:center;font:800 14px var(--fd);letter-spacing:-.02em}
+.install{display:none;align-items:center;gap:12px;justify-content:space-between;margin-top:22px}
+.install p{margin:0;font-size:15px;color:var(--muted)}
+.install.on{display:flex}
+footer{margin-top:30px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14.5px}
+footer a,footer button{color:var(--muted);background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}
+.hello{color:var(--apricot)}
+[hidden]{display:none!important}
+</style>
+<script src="/app/appnav.js" defer></script>
+</head>
+<body>
+<div class="w">
+  <header>
+    <a class="brand" href="/app/" aria-label="Maths Forensics HQ, app home">
+      <svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 37 8v14c0 11-7.5 18.5-17 22C10.5 40.5 3 33 3 22V8z" fill="#0B122C" stroke="#00FCF1" stroke-width="3.2" stroke-linejoin="round"/><circle cx="19" cy="21" r="6.6" fill="none" stroke="#00FCF1" stroke-width="3.8"/><path d="M23.8 25.8 28.6 30.6" stroke="#1B36FF" stroke-width="5" stroke-linecap="round"/></svg>
+      <b>MATHS <span>FORENSICS</span></b>
+    </a>
+    <button class="who" id="who" hidden></button>
+  </header>
+
+  <!-- first time: who's using this device? -->
+  <section id="setup" hidden>
+    <h1>Who's using this?</h1>
+    <p class="sub">We'll put the right games and work on the home screen. You can change it any time.</p>
+    <div class="picks">
+      <button class="pick" data-level="ks3"><span class="ic" style="background:rgba(255,184,107,.16);color:#FFB86B">7–9</span><span><b>Years 7 to 9</b><span>The Academy, Inspector Bancroft's case files and KS3 class games</span></span></button>
+      <button class="pick" data-level="gcse"><span class="ic" style="background:rgba(0,252,241,.14);color:#00FCF1">10–11</span><span><b>Years 10 and 11</b><span>The Lab, GCSE worksheets, marking and the Incident Room</span></span></button>
+      <button class="pick" data-level="teacher"><span class="ic" style="background:rgba(27,54,255,.25);color:#E8ECF8">T</span><span><b>I'm a teacher</b><span>Host class games and open your classes</span></span></button>
+    </div>
+  </section>
+
+  <main id="home" hidden>
+    <h1 id="hi">Ready, detective?</h1>
+
+    <section class="card join" id="joincard" aria-labelledby="jh">
+      <h3 id="jh">Join a class game</h3>
+      <p>Type the 6-digit code on the board.</p>
+      <form class="joinrow" id="joinform" autocomplete="off">
+        <input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="123456" aria-label="Game code">
+        <button class="btn apricot" type="submit">Join</button>
+      </form>
+      <p class="err" id="err" role="alert"></p>
+      <p class="room" id="room"></p>
+    </section>
+
+    <h2 id="tilesh">Your work</h2>
+    <nav class="tiles" id="tiles" aria-labelledby="tilesh"></nav>
+
+    <div class="install card" id="install">
+      <p id="installtext">Put Maths Forensics on your home screen, so it opens like an app.</p>
+      <button class="btn" id="installbtn" type="button">Install</button>
+    </div>
+
+    <footer>
+      <button id="change" type="button">Change who's using this</button>
+      <a href="/lab/?view=help">Help</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/?hq">HQ website</a>
+    </footer>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var LEVEL_KEY = "mf-app-level";
+  var $ = function (id) { return document.getElementById(id); };
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var I = {
+    today: '<path d="M4 7h16M4 12h10M4 17h7" />',
+    practise: '<circle cx="12" cy="12" r="8"/><path d="m9 12 2 2 4-4"/>',
+    game: '<rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M18 13.5h.01"/>',
+    sheet: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    case: '<path d="M3 8h18v11H3zM8 8V5h8v3"/><path d="M3 13h18"/>',
+    mark: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+    path: '<path d="M5 19c3-6 11-2 14-9"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="6" r="2"/>',
+    map: '<path d="m9 4-6 3v13l6-3 6 3 6-3V4l-6 3z"/><path d="M9 4v13M15 7v13"/>',
+    hunt: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+    class: '<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c.8-3.4 3-5 6-5s5.2 1.6 6 5M15 15.5c2.6-.6 4.8.6 5.5 3.5"/>'
+  };
+  var icon = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>'; };
+  var TILES = {
+    gcse: [
+      ["today", "Today's work", "What your teacher has set", "/lab/?view=today", "hot"],
+      ["practise", "Practise", "Any GCSE topic, marks explained", "/lab/?view=practise"],
+      ["game", "Hot Pursuit", "Play a game on your own", "/incident-room/?play=pursuit"],
+      ["sheets", "Worksheets", "GCSE and IGCSE sheets", "/lab/?view=sheets"],
+      ["case", "Investigation", "Your case file and progress", "/lab/?view=casefile"],
+      ["mark", "Marking", "Get your working marked", "/lab/?view=marking"]
+    ],
+    ks3: [
+      ["path", "My Academy", "Your Bronze pathway", "/academy/#path", "hot"],
+      ["case", "Case files", "Inspector Bancroft's cases", "/academy/#cases"],
+      ["game", "Class games", "Games with your class", "/academy/games.html"],
+      ["map", "All topics", "The KS3 curriculum map", "/academy/#map"],
+      ["sheets", "Worksheets", "Free maths worksheets", "/sheets/"]
+    ],
+    teacher: [
+      ["game", "Incident Room", "Host a live class game", "/incident-room/", "hot"],
+      ["class", "GCSE classes", "Your classes in the Lab", "/lab/?view=classes"],
+      ["class", "KS3 classes", "Your classes in the Academy", "/academy/#teach"],
+      ["sheets", "Worksheets", "Print or set a worksheet", "/lab/?view=sheets"],
+      ["mark", "Marking", "Forensic Marking", "/lab/?view=marking"]
+    ]
+  };
+  var NAMES = { ks3: "YEARS 7–9", gcse: "YEARS 10–11", teacher: "TEACHER" };
+  var level = get(LEVEL_KEY);
+  var room = function () { return (level === "ks3" || (level === "teacher" && get("mf-hq-join") === "ks3")) ? "ks3" : "gcse"; };
+
+  function name() {
+    try { var s = JSON.parse(get("mfa.v1") || "null"); if (s && s.name && level === "ks3") return String(s.name).split(" ")[0]; } catch (e) {}
+    return "";
+  }
+  function show() {
+    var known = !!NAMES[level];
+    $("setup").hidden = known; $("home").hidden = !known; $("who").hidden = !known;
+    if (!known) return;
+    $("who").textContent = NAMES[level] + " ▾";
+    $("who").setAttribute("aria-label", "Using as " + NAMES[level] + ". Change");
+    var n = name();
+    $("hi").innerHTML = level === "teacher" ? "Ready to run a lesson?" : (n ? 'Ready, <span class="hello"></span>?' : "Ready, detective?");
+    if (n) $("hi").querySelector(".hello").textContent = n;
+    $("joincard").hidden = level === "teacher";
+    $("tilesh").textContent = level === "teacher" ? "Teaching" : "Your work";
+    $("tiles").innerHTML = TILES[level].map(function (t) {
+      return '<a class="tile' + (t[4] ? " " + t[4] : "") + (level === "ks3" ? " k" : "") + '" href="' + t[3] + '"><span class="ic">' + icon(t[0] === "sheets" ? "sheet" : t[0]) + "</span><b>" + t[1] + "</b><span>" + t[2] + "</span></a>";
+    }).join("");
+    drawRoom();
+  }
+  function drawRoom() {
+    var r = room();
+    $("room").innerHTML = (r === "ks3" ? "Joining a <b>KS3</b> game." : "Joining a <b>GCSE</b> game.") + ' <button type="button" id="swap">Is it a ' + (r === "ks3" ? "GCSE" : "KS3") + " game?</button>";
+    $("swap").onclick = function () { put("mf-hq-join", r === "ks3" ? "gcse" : "ks3"); if (level !== "teacher") level = r === "ks3" ? "gcse" : "ks3", put(LEVEL_KEY, level); show(); $("code").focus(); };
+  }
+  document.querySelectorAll(".pick").forEach(function (b) {
+    b.onclick = function () { level = b.dataset.level; put(LEVEL_KEY, level); if (level !== "teacher") put("mf-hq-join", level); show(); window.scrollTo(0, 0); };
+  });
+  $("who").onclick = $("change").onclick = function () { level = null; show(); window.scrollTo(0, 0); };
+  $("code").oninput = function () { this.value = this.value.replace(/\D/g, "").slice(0, 6); $("err").textContent = ""; };
+  $("joinform").onsubmit = function (e) {
+    e.preventDefault();
+    var c = $("code").value;
+    if (c.length !== 6) { $("err").textContent = "The code has 6 digits. Check the board."; $("code").focus(); return; }
+    location.href = (room() === "ks3" ? "/academy/games.html?code=" : "/incident-room/?code=") + c;
+  };
+
+  // install: Android and Chrome give a prompt; iPhone and iPad need Share, then Add to Home Screen
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; if (!standalone) $("install").classList.add("on"); });
+  window.addEventListener("appinstalled", function () { $("install").classList.remove("on"); });
+  $("installbtn").onclick = function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $("install").classList.remove("on"); }); }
+  };
+  if (!standalone && /iPad|iPhone|iPod/.test(navigator.userAgent) || (!standalone && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+    $("installtext").innerHTML = "To install: tap <b>Share</b>, then <b>Add to Home Screen</b>.";
+    $("installbtn").hidden = true; $("install").classList.add("on");
+  }
+
+  show();
+  var q = new URLSearchParams(location.search);
+  if (q.has("join") && NAMES[level] && level !== "teacher") $("code").focus();
+  if (/^\d{6}$/.test(q.get("code") || "") && NAMES[level]) { $("code").value = q.get("code"); }
+})();
+</script>
+</body>
+</html>

@@ -804,7 +804,7 @@ tr.sessrow>td{background:var(--ink);text-align:left;padding:10px 14px}
 .newclass label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--muted)}
 .newclass .inp{min-width:220px}
 </style>
-</head>
+<script src="/app/appnav.js" defer></script></head>
 <body>
 <div class="wrap">
 <header>
@@ -6398,7 +6398,7 @@ async function afterLogin(){
   S.prevSession=lastSession(S.attempts); // snapshot at sign-in, so "last time" doesn't change as they answer today
   S.view=VIEWS[S.user.role][0][0]; S.teacherClass=null; S.helpTab=null;
   {const qc=new URLSearchParams(location.search).get('class'); if(qc&&S.user.role==='teacher'&&/^[0-9a-f-]{36}$/.test(qc)){S.teacherClass=qc;S.view='classes'}}
-  if(new URLSearchParams(location.search).get('view')==='sheets') S.view='sheets';
+  {const qv=new URLSearchParams(location.search).get('view'); if(qv&&VIEWS[S.user.role].some(([k])=>k===qv)) S.view=qv;}
   if(!G[S.topic]) S.topic='pct';
   renderShell(); go(S.view);
   refreshReportBadge();

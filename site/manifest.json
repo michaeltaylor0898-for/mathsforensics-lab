@@ -1,0 +1,24 @@
+{
+  "name": "Maths Forensics HQ",
+  "short_name": "Maths Forensics",
+  "description": "The Lab, the Academy, Inspector Bancroft's case files and the Incident Room's class games.",
+  "id": "/app/",
+  "start_url": "/app/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B122C",
+  "theme_color": "#0B122C",
+  "lang": "en-GB",
+  "categories": ["education"],
+  "icons": [
+    { "src": "/app/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Join a game", "url": "/app/?join", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "The Lab (GCSE)", "url": "/lab/", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "The Academy (KS3)", "url": "/academy/", "icons": [{ "src": "/app/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
