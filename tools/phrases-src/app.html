@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Phrase Files · Maths Forensics</title>
+<meta name="theme-color" content="#0B122C">
+<link rel="icon" href="/app/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Josefin+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="/app/appnav.js" defer></script>
+<style>
+:root{--ink:#0B122C;--ink2:#070C20;--panel:#111A3D;--line:#26336A;--text:#E8ECF8;--muted:#9AA6CC;--cyan:#00FCF1;--apricot:#FFB86B;--red:#FF5A6E;--green:#3DDC84;--yellow:#FFD84D;
+--fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Josefin Sans","Segoe UI",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--text);font:400 18px/1.4 var(--fb);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 18px/1 var(--fb);padding:16px 22px;border-radius:14px;border:0;background:var(--cyan);color:var(--ink);text-decoration:none}
+.btn.ghost{background:none;color:var(--text);border:2px solid var(--line)}
+.btn.apr{background:var(--apricot)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+input{font:700 22px var(--fb);padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--ink2);color:var(--text);width:100%}
+h1,h2,h3{font-family:var(--fd);margin:0}
+.muted{color:var(--muted)}
+/* ---------- host (TV) ---------- */
+#tv{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1B2A66,#070C20 70%)}
+#stage{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);overflow:hidden;font-size:calc(min(100vw,177.78vh)/80)}
+.top{position:absolute;left:0;right:0;top:0;height:9%;display:flex;align-items:center;justify-content:space-between;padding:0 2.2%;z-index:5}
+.logo{font:800 1.5em/1 var(--fd);letter-spacing:.02em}.logo b{color:var(--apricot)}
+.round{font:700 1.15em var(--fm);letter-spacing:.14em;color:var(--cyan)}
+.scene{position:absolute;left:13%;right:13%;top:10%;height:60%;border-radius:1.2em;overflow:hidden;border:.35em solid var(--apricot);box-shadow:0 0 0 .3em var(--ink),0 1.5em 3em rgba(0,0,0,.5);background:#000}
+.scene svg{width:100%;height:100%;display:block}
+.teams{position:absolute;left:2%;right:2%;bottom:3.5%;height:17%;display:flex;gap:1.4%}
+.tm{flex:1;border-radius:1em;background:var(--panel);border:.25em solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;position:relative}
+.tm .nm{font:800 1.3em/1.1 var(--fd);text-align:center;padding:0 .4em}
+.tm .sc{font:800 2.6em/1.1 var(--fd);color:var(--yellow)}
+.tm .pl{font-size:.95em;color:var(--muted);min-height:1.2em}
+.tm.buzz{transform:translateY(-4%) scale(1.02);box-shadow:0 0 0 .3em var(--yellow),0 0 3em var(--yellow)}
+.tm.out{opacity:.35}
+.tm .tag{position:absolute;top:-1.4em;font:800 1em var(--fd);background:var(--yellow);color:var(--ink);padding:.25em .7em;border-radius:.6em}
+.banner{position:absolute;left:4%;right:4%;top:71%;height:7%;display:flex;align-items:center;justify-content:center;font:700 1.45em var(--fb);white-space:nowrap;overflow:hidden;color:var(--muted);text-align:center}
+.reveal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,12,32,.78);z-index:3;animation:fade .3s}
+.reveal h2{font-size:3.6em;line-height:1.15;text-align:center;padding:0 .6em;color:var(--white,#fff)}
+.reveal h2 span{display:inline-block;animation:pop .45s backwards}
+.reveal .who{font:800 1.4em var(--fd);color:var(--yellow);margin-top:.6em;text-align:center}
+.grid9{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);z-index:2}
+.sq{background:linear-gradient(145deg,#2341C8,#14237A);border:.18em solid #0B122C;display:grid;place-items:center;font:800 4em var(--fd);color:var(--cyan);transition:transform .5s,opacity .5s}
+.sq.gone{transform:rotateY(90deg) scale(.6);opacity:0}
+.full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em;text-align:center;padding:4%}
+.full h1{font-size:4.2em;line-height:1.05}.full h1 em{font-style:normal;color:var(--apricot)}
+.code{font:800 6em/1 var(--fm);letter-spacing:.12em;color:var(--yellow);background:var(--ink2);padding:.15em .4em;border-radius:.2em;border:.06em solid var(--line)}
+.url{font:700 1.8em var(--fb)}
+.roster{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center}
+.rs{min-width:12em;padding:1em;border-radius:1em;background:var(--panel);border:.25em solid var(--line)}
+.rs h3{font-size:1.25em;margin-bottom:.4em}
+.rs p{margin:.15em 0;font-size:1.15em}
+.keys{position:absolute;bottom:.6%;left:0;right:0;text-align:center;font-size:.8em;color:#5C6799}
+.keys kbd{font:700 1em var(--fm);background:#16214B;border-radius:.3em;padding:.05em .4em;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:1em 2.4em;font-size:1.6em}
+.board div{display:flex;justify-content:space-between;gap:1.4em;padding:.5em 1em;border-radius:.6em;background:var(--panel)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.2) translateY(30%);opacity:0}}
+/* ---------- setup and phones ---------- */
+.page{max-width:640px;margin:0 auto;padding:22px 18px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.teamin{display:flex;gap:10px;align-items:center;margin:8px 0}
+.dot{width:26px;height:26px;border-radius:50%;flex:none}
+.phone{min-height:100dvh;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.phone .hd{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--fm);letter-spacing:.08em;color:var(--muted)}
+.bz{flex:1;display:grid;place-items:center}
+.bzb{width:min(78vw,52vh);aspect-ratio:1;border-radius:50%;border:10px solid rgba(255,255,255,.25);font:800 clamp(30px,9vw,48px)/1 var(--fd);color:var(--ink);box-shadow:0 14px 0 rgba(0,0,0,.35),inset 0 -12px 0 rgba(0,0,0,.18);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bzb:active{transform:translateY(8px);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.bzb[disabled]{filter:grayscale(.8) brightness(.55);box-shadow:none}
+.stat{text-align:center;font:800 22px/1.25 var(--fd);min-height:60px}
+.pick{display:flex;align-items:center;gap:14px;width:100%;padding:18px;margin:10px 0;border-radius:16px;background:#16214B;border:3px solid var(--line);color:var(--text);text-align:left}
+.pick b{font:800 20px var(--fd);flex:1}.pick[disabled]{opacity:.4}
+.master .ans{font:800 30px/1.2 var(--fd);color:var(--yellow);text-align:center;margin:10px 0 4px}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mbtns .btn{padding:24px 10px;font-size:20px}
+.ok{background:var(--green)}.no{background:var(--red)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/*ART*/
+</script>
+<script>
+"use strict";
+const SB = { url: "https://duvxykqlrekqhfvsvnrj.supabase.co", key: "/*SBKEY*/" };
+const JOIN_URL = "lab.mathsforensics.com/lab/phrases";
+const BONUS = ["Every cloud has a silver lining", "Light at the end of the tunnel", "Putting all your eggs in one basket", "Straight from the horse's mouth", "Skeleton in the closet"];
+const MAIN = Object.keys(SCENES).filter(k => !BONUS.includes(k));
+const VALUES = [100, 100, 200, 200, 300];
+const PER_ROUND = 7, ROUNDS = 5, TEAM_CAP = 2;
+const COLS = ["#FF5A6E", "#00FCF1", "#FFD84D", "#3DDC84"];
+const TEAM_NAMES = ["The Red Herrings", "The Blue Moons", "The Golden Geese", "The Green Envies"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const words = s => s.replace(/[?']/g, "").split(/\s+/).length;
+let sbc = null; const sb = () => sbc || (sbc = window.supabase.createClient(SB.url, SB.key, { realtime: { params: { eventsPerSecond: 20 } } }));
+const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- sound ---------- */
+let AC = null;
+function tone(f, d = .18, type = "square", v = .12, when = 0) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
+const SFX = {
+  buzz: i => { const f = [330, 440, 520, 260][i] || 400; tone(f, .35, "sawtooth", .16); tone(f * 1.5, .35, "square", .06); },
+  right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, "triangle", .16, i * .11)),
+  wrong: () => { tone(160, .5, "sawtooth", .16); tone(120, .6, "square", .08, .05); },
+  tick: () => tone(880, .05, "sine", .08),
+  fanfare: () => [392, 523, 659, 784, 659, 1047].forEach((f, i) => tone(f, .28, "triangle", .15, i * .14))
+};
+
+/* =====================================================================
+   QUIZMASTER (laptop on the TV)
+   ===================================================================== */
+const H = { teams: [], players: {}, phase: "setup", round: 0, qi: 0, order: [], bonusOrder: [], buzz: null, locked: [], open: false, covered: [], bonusDone: false, bonusTry: false, ch: null, code: "", msg: "", timer: null, lastBuzzT: 0 };
+
+function hostSetup() {
+  const saved = ss.get("pf.teams");
+  const n = saved ? saved.length : 3;
+  $("#root").innerHTML = `<div class="page">
+    <h1 style="font-size:30px">The Phrase Files</h1>
+    <p class="muted">Buzz on your phone, then type the phrase. ${MAIN.length + BONUS.length} animated phrases, ${ROUNDS} rounds, a bonus board every round.</p>
+    <div class="card"><h3 style="font-size:18px">Teams</h3><p class="muted" style="margin:4px 0 8px">Up to ${TEAM_CAP} phones per team.</p>
+      <div class="row" style="margin-bottom:10px">${[2, 3, 4].map(k => `<button class="btn ${k === n ? "" : "ghost"}" data-n="${k}">${k} teams</button>`).join("")}</div>
+      <div id="tnames">${Array.from({ length: n }, (_, i) => `<div class="teamin"><span class="dot" style="background:${COLS[i]}"></span><input value="${esc((saved && saved[i]) || TEAM_NAMES[i])}" maxlength="22" aria-label="Team ${i + 1} name"></div>`).join("")}</div>
+    </div>
+    <button class="btn apr" id="open" style="width:100%;font-size:20px">Open the game and get a code</button>
+    <p class="muted" style="margin-top:18px">Put this laptop on the TV. Players open <b>${JOIN_URL}</b> on their phones. You can mark answers with the keyboard, or open the same page on your own phone and choose <b>I'm the quizmaster</b> to get a remote with the answers on it.</p>
+    <p style="margin-top:18px"><a href="?" class="muted">← Back</a></p></div>`;
+  document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { ss.set("pf.teams", [...document.querySelectorAll("#tnames input")].map(i => i.value).concat(TEAM_NAMES).slice(0, +b.dataset.n)); hostSetup(); });
+  $("#open").onclick = () => {
+    const names = [...document.querySelectorAll("#tnames input")].map((i, k) => i.value.trim() || TEAM_NAMES[k]);
+    ss.set("pf.teams", names);
+    H.teams = names.map((name, i) => ({ name, col: COLS[i], score: 0 }));
+    H.order = shuffle(MAIN); H.bonusOrder = shuffle(BONUS);
+    H.code = String(Math.floor(100000 + Math.random() * 900000));
+    hostConnect(); H.phase = "lobby"; draw();
+  };
+}
+function hostConnect() {
+  const ch = sb().channel("pf-" + H.code, { config: { broadcast: { self: false }, presence: { key: "host" } } });
+  H.ch = ch;
+  ch.on("broadcast", { event: "join" }, ({ payload: p }) => {
+    if (!p || !p.id || !H.teams[p.team]) return;
+    const onTeam = Object.values(H.players).filter(x => x.team === p.team && x.id !== p.id).length;
+    if (onTeam >= TEAM_CAP && !(H.players[p.id] && H.players[p.id].team === p.team)) { ch.send({ type: "broadcast", event: "full", payload: { id: p.id } }); return; }
+    H.players[p.id] = { id: p.id, name: String(p.name || "Player").slice(0, 16), team: p.team };
+    push(); draw();
+  }).on("broadcast", { event: "leave" }, ({ payload: p }) => { if (p && H.players[p.id]) { delete H.players[p.id]; push(); draw(); } })
+    .on("broadcast", { event: "buzz" }, ({ payload: p }) => onBuzz(p))
+    .on("broadcast", { event: "answer" }, ({ payload: p }) => onAnswer(p))
+    .on("broadcast", { event: "cmd" }, ({ payload: p }) => { if (p && p.code === H.code) cmd(p.c); })
+    .on("broadcast", { event: "hi" }, () => push())
+    .subscribe(s => { if (s === "SUBSCRIBED") { ch.track({ role: "host" }); push(); } });
+  clearInterval(H.beat); H.beat = setInterval(push, 2500);
+  window.onbeforeunload = () => "Leaving ends the game.";
+}
+const curPhrase = () => H.phase === "bonus" || H.phase === "bonusreveal" || H.bonusTry ? H.bonusOrder[H.round] : H.order[H.round * PER_ROUND + H.qi];
+function push() {
+  if (!H.ch) return;
+  const ans = ["puzzle", "reveal", "bonus", "bonuspick", "bonusreveal"].includes(H.phase) ? curPhrase() : "";
+  H.ch.send({ type: "broadcast", event: "state", payload: {
+    phase: H.phase, open: H.open, buzz: H.buzz, locked: H.locked, round: H.round + 1, q: H.qi + 1, val: VALUES[H.round] || 0, bonusTry: H.bonusTry,
+    teams: H.teams.map(t => ({ name: t.name, col: t.col, score: t.score })), roster: Object.values(H.players).map(p => [p.id, p.team, p.name]), ans, words: ans ? words(ans) : 0, covered: H.covered.length, typed: H.typed, left: H.buzz && H.typed == null ? Math.max(0, Math.round((H.deadline - Date.now()) / 1000)) : 0
+  } });
+}
+function onBuzz(p) {
+  const pl = p && H.players[p.id];
+  if (!pl || !H.open || H.buzz) return;
+  if (H.locked.includes(pl.team)) return;
+  if (H.bonusTry && pl.team !== H.bonusTeam) return;
+  H.buzz = { team: pl.team, name: pl.name, id: pl.id }; H.open = false; H.lastBuzzT = Date.now(); H.typed = null;
+  clearInterval(H.timer); SFX.buzz(pl.team); armAnswer(); push(); draw();
+}
+const ANSWER_SECS = 20;
+function armAnswer() {
+  H.deadline = Date.now() + ANSWER_SECS * 1000; clearTimeout(H.ansT);
+  const b = H.buzz; H.ansT = setTimeout(() => { if (H.buzz === b && H.typed == null) { H.typed = "(out of time)"; cmd("no"); } }, ANSWER_SECS * 1000 + 1500);
+}
+const norm = t => String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+function matches(t, phrase) {
+  const a = norm(t).replace(/ /g, ""), b = norm(phrase).replace(/ /g, "");
+  if (!a) return false;
+  return a === b || lev(a, b) <= Math.max(1, Math.floor(b.length * .12));
+}
+function onAnswer(p) {
+  if (!p || !H.buzz || H.typed != null) return;
+  const pl = H.players[p.id]; if (!pl || pl.team !== H.buzz.team) return;
+  if (H.buzz.id && H.buzz.id !== p.id) return;
+  clearTimeout(H.ansT);
+  H.typed = String(p.text || "").slice(0, 80); if (!H.buzz.name) H.buzz.name = pl.name;
+  if (H.typed === "(pass)" || H.typed === "(out of time)") { cmd("no"); return; }
+  if (matches(H.typed, curPhrase())) { cmd("yes"); return; }
+  push(); draw();
+}
+function startPuzzle() { H.phase = "puzzle"; H.typed = null; H.buzz = null; H.locked = []; H.open = true; H.bonusTry = false; H.msg = ""; push(); draw(); }
+function startBonusBoard() {
+  H.phase = "bonus"; H.buzz = null; H.locked = []; H.open = true; H.bonusTry = false; push(); draw();
+  clearInterval(H.timer);
+  H.timer = setInterval(() => { if (H.buzz || !H.covered.length) { if (!H.covered.length) clearInterval(H.timer); return; } removeSquare(); }, 3200);
+}
+function removeSquare() { if (!H.covered.length) return; const i = Math.floor(Math.random() * H.covered.length); H.covered.splice(i, 1); SFX.tick(); push(); draw(); }
+function cmd(c) {
+  const ph = H.phase;
+  if (c === "yes" || c === "no" || c === "reveal") clearTimeout(H.ansT);
+  if (c === "next") {
+    if (ph === "lobby") { H.round = 0; H.qi = 0; H.covered = [0, 1, 2, 3, 4, 5, 6, 7, 8]; H.bonusDone = false; H.phase = "roundintro"; push(); draw(); return; }
+    if (ph === "roundintro") return startPuzzle();
+    if (ph === "reveal") {
+      if (H.lastWin != null && !H.bonusDone) { H.phase = "bonuspick"; H.bonusTry = true; H.bonusTeam = H.lastWin; H.open = false; H.buzz = { team: H.lastWin, name: "", id: "" }; H.typed = null; removeSquare(); armAnswer(); push(); draw(); return; }
+      return nextPuzzle();
+    }
+    if (ph === "bonuspick") { H.bonusTry = false; return nextPuzzle(); }
+    if (ph === "bonusreveal") { if (H.bonusMid && H.qi + 1 < PER_ROUND) { H.bonusMid = false; return nextPuzzle(); } H.bonusMid = false; return endRound(); }
+    if (ph === "scores") { if (H.round + 1 >= ROUNDS) { H.phase = "final"; SFX.fanfare(); push(); draw(); return; } H.round++; H.qi = 0; H.covered = [0, 1, 2, 3, 4, 5, 6, 7, 8]; H.bonusDone = false; H.phase = "roundintro"; push(); draw(); return; }
+    if (ph === "puzzle" && !H.buzz) return cmd("reveal");
+    if (ph === "bonus" && !H.buzz) return cmd("reveal");
+    return;
+  }
+  if (c === "yes" && H.buzz) {
+    const t = H.teams[H.buzz.team];
+    if (ph === "puzzle") { t.score += VALUES[H.round]; H.lastWin = H.buzz.team; H.winName = t.name; H.phase = "reveal"; H.open = false; SFX.right(); push(); draw(); return; }
+    if (ph === "bonuspick" || ph === "bonus") { H.bonusMid = ph === "bonuspick"; const pts = 100 * Math.max(1, H.covered.length) + VALUES[H.round]; t.score += pts; H.bonusPts = pts; H.winName = t.name; H.bonusDone = true; H.bonusTry = false; H.covered = []; clearInterval(H.timer); H.phase = "bonusreveal"; SFX.fanfare(); push(); draw(); return; }
+  }
+  if (c === "no" && H.buzz) {
+    SFX.wrong();
+    if (ph === "bonuspick") { H.bonusTry = false; H.buzz = null; H.typed = null; return nextPuzzle(); }
+    H.locked.push(H.buzz.team); H.buzz = null; H.typed = null;
+    if (H.locked.length >= H.teams.length) { H.open = false; H.msg = "Nobody got it. Press R to reveal."; } else { H.open = true; }
+    if (ph === "bonus" && H.open) { clearInterval(H.timer); H.timer = setInterval(() => { if (H.buzz || !H.covered.length) return; removeSquare(); }, 3200); }
+    push(); draw(); return;
+  }
+  if (c === "reveal") {
+    if (ph === "puzzle") { H.lastWin = null; H.winName = ""; H.phase = "reveal"; H.open = false; H.buzz = null; push(); draw(); return; }
+    if (ph === "bonus") { clearInterval(H.timer); H.covered = []; H.winName = ""; H.bonusPts = 0; H.bonusDone = true; H.phase = "bonusreveal"; H.open = false; H.buzz = null; push(); draw(); return; }
+  }
+  if (c === "square" && (ph === "bonus" || ph === "bonuspick")) removeSquare();
+}
+function nextPuzzle() {
+  H.lastWin = null;
+  if (H.qi + 1 < PER_ROUND) { H.qi++; return startPuzzle(); }
+  if (!H.bonusDone) return startBonusBoard();
+  endRound();
+}
+function endRound() { clearInterval(H.timer); H.phase = "scores"; H.buzz = null; H.open = false; push(); draw(); }
+
+function sceneSvg(name, withGrid) {
+  const g = withGrid ? `<div class="grid9">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<div class="sq${H.covered.includes(i) ? "" : " gone"}">${i + 1}</div>`).join("")}</div>` : "";
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Picture puzzle">${SCENES[name]()}</svg>${g}`;
+}
+function teamsBar() {
+  return `<div class="teams">${H.teams.map((t, i) => {
+    const pl = Object.values(H.players).filter(p => p.team === i).map(p => esc(p.name)).join(" · ");
+    const bz = H.buzz && H.buzz.team === i;
+    return `<div class="tm${bz ? " buzz" : ""}${H.locked.includes(i) ? " out" : ""}" style="border-color:${t.col}">${bz ? `<span class="tag">${H.buzz.name ? esc(H.buzz.name) + " buzzed!" : "Bonus guess"}</span>` : ""}<div class="nm" style="color:${t.col}">${esc(t.name)}</div><div class="sc">${t.score}</div><div class="pl">${pl || "no phones yet"}</div></div>`;
+  }).join("")}</div>`;
+}
+function typedLine() {
+  const t = H.teams[H.buzz.team], who = H.buzz.name ? esc(H.buzz.name) : esc(t.name);
+  if (H.typed == null) return `<b style="color:${t.col}">${who}</b> is typing…`;
+  return `<b style="color:${t.col}">${who}:</b>&nbsp;<span style="color:var(--text)">“${esc(H.typed)}”</span>&nbsp;<span class="muted">· Y or N?</span>`;
+}
+setInterval(() => { if (H.buzz && H.typed == null && ["puzzle", "bonus", "bonuspick"].includes(H.phase)) { const b = document.querySelector(".banner"); if (b) b.innerHTML = typedLine() + ` <span class="muted">${Math.max(0, Math.round((H.deadline - Date.now()) / 1000))}s</span>`; } }, 500);
+function revealWords(s) { return s.split(" ").map((w, i) => `<span style="animation-delay:${i * .12}s">${esc(w)}</span>`).join(" "); }
+function draw() {
+  const ph = H.phase;
+  if (ph === "setup") return hostSetup();
+  let inner = "";
+  const top = `<div class="top"><div class="logo">THE PHRASE <b>FILES</b></div><div class="round">${ph === "lobby" ? "GAME CODE " + H.code : ph === "final" ? "FINAL SCORES" : `ROUND ${H.round + 1} OF ${ROUNDS} · ${["bonus", "bonuspick", "bonusreveal"].includes(ph) ? "BONUS BOARD" : `PHRASE ${H.qi + 1} OF ${PER_ROUND} · ${VALUES[H.round]} POINTS`}`}</div></div>`;
+  const keys = `<div class="keys"><kbd>Space</kbd> next · <kbd>Y</kbd> right · <kbd>N</kbd> wrong · <kbd>R</kbd> reveal · <kbd>S</kbd> open a square · <kbd>F</kbd> full screen</div>`;
+  if (ph === "lobby") {
+    inner = `<div class="full"><h1>Join on your phone</h1><div class="url">${JOIN_URL}</div><div class="code">${H.code}</div>
+      <div class="roster">${H.teams.map((t, i) => { const ps = Object.values(H.players).filter(p => p.team === i); return `<div class="rs" style="border-color:${t.col}"><h3 style="color:${t.col}">${esc(t.name)}</h3>${ps.map(p => `<p>📱 ${esc(p.name)}</p>`).join("") || `<p class="muted">waiting…</p>`}<p class="muted" style="font-size:.9em">${ps.length} of ${TEAM_CAP}</p></div>`; }).join("")}</div>
+      <p class="muted" style="font-size:1.3em">Press <b>Space</b> to start.</p></div>`;
+  } else if (ph === "roundintro") {
+    inner = `<div class="full"><h1>Round <em>${H.round + 1}</em></h1><p style="font-size:1.8em">${PER_ROUND} phrases at <b style="color:var(--yellow)">${VALUES[H.round]} points</b> each.</p><p class="muted" style="font-size:1.3em">Get one right and you win a square off the Bonus Board, and a guess at the hidden phrase.</p></div>`;
+  } else if (ph === "puzzle" || ph === "reveal") {
+    const nm = curPhrase();
+    inner = `<div class="scene">${sceneSvg(nm)}${ph === "reveal" ? `<div class="reveal"><div><h2>${revealWords(nm)}</h2><div class="who">${H.winName ? esc(H.winName) + " +" + VALUES[H.round] : "Nobody got it"}</div></div></div>` : ""}</div>
+      <div class="banner">${ph === "puzzle" ? (H.buzz ? typedLine() : esc(H.msg || `Buzz in when you know it · ${words(nm)} words`)) : (H.lastWin != null && !H.bonusDone ? "Space: go to the Bonus Board" : "Space: next phrase")}</div>${teamsBar()}`;
+  } else if (ph === "bonuspick") {
+    const t = H.teams[H.bonusTeam];
+    inner = `<div class="scene">${sceneSvg(H.bonusOrder[H.round], true)}</div><div class="banner"><span>${H.typed != null ? typedLine() : `<b style="color:${t.col}">${esc(t.name)}</b>: one square off. Type the bonus phrase on your phone, or skip.`}</span></div>${teamsBar()}`;
+  } else if (ph === "bonus" || ph === "bonusreveal") {
+    const nm = H.bonusOrder[H.round];
+    inner = `<div class="scene">${sceneSvg(nm, ph === "bonus")}${ph === "bonusreveal" ? `<div class="reveal"><div><h2>${revealWords(nm)}</h2><div class="who">${H.winName ? esc(H.winName) + " +" + H.bonusPts : "The bonus got away"}</div></div></div>` : ""}</div>
+      <div class="banner">${ph === "bonus" ? (H.buzz ? typedLine() : esc(H.msg || `BONUS BOARD · squares open by themselves · buzz in! · ${words(nm)} words`)) : (H.bonusMid && H.qi + 1 < PER_ROUND ? "Space: next phrase" : "Space: scores")}</div>${teamsBar()}`;
+  } else if (ph === "scores" || ph === "final") {
+    const ranked = H.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+    inner = `<div class="full"><h1>${ph === "final" ? `<em>${esc(ranked[0].name)}</em> win!` : `After round ${H.round + 1}`}</h1><div class="board">${ranked.map((t, k) => `<div style="border-left:.3em solid ${t.col}"><span>${k + 1}. ${esc(t.name)}</span><b style="color:var(--yellow)">${t.score}</b></div>`).join("")}</div><p class="muted" style="font-size:1.3em">${ph === "final" ? "Thanks for playing The Phrase Files." : "Press Space for the next round."}</p></div>`;
+  }
+  $("#root").innerHTML = `<div id="tv"><div id="stage">${top}${inner}${keys}</div></div>`;
+}
+function hostKeys(e) {
+  if (H.phase === "setup" || e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === " " || k === "enter") { e.preventDefault(); cmd("next"); }
+  else if (k === "y") cmd("yes"); else if (k === "n") cmd("no"); else if (k === "r") cmd("reveal"); else if (k === "s") cmd("square");
+  else if (k === "f") { const d = document.documentElement; if (!document.fullscreenElement) d.requestFullscreen && d.requestFullscreen(); else document.exitFullscreen(); }
+}
+
+/* =====================================================================
+   PHONES: players and the quizmaster's remote
+   ===================================================================== */
+const P = { id: (ss.get("pf.me") || {}).id || Math.random().toString(36).slice(2, 10), name: "", code: "", team: null, ch: null, st: null, master: false, heard: false };
+function phoneStart(asMaster) {
+  P.master = !!asMaster;
+  const me = ss.get("pf.me");
+  $("#root").innerHTML = `<div class="page">
+    <h1 style="font-size:26px">The Phrase Files</h1>
+    <p class="muted">${P.master ? "Quizmaster remote: see each answer and mark it from your phone." : "Type the code on the TV."}</p>
+    <div class="card"><label class="muted" for="code">Game code</label><input id="code" inputmode="numeric" maxlength="6" placeholder="123456" value="${me && me.code ? me.code : ""}" style="font:700 30px var(--fm);letter-spacing:.3em;text-align:center;margin:6px 0 14px">
+      ${P.master ? "" : `<label class="muted" for="nm">Your name</label><input id="nm" maxlength="16" placeholder="e.g. Auntie Sue" value="${me && me.name ? esc(me.name) : ""}" style="margin-top:6px">`}
+      <button class="btn apr" id="go" style="width:100%;margin-top:16px;font-size:20px">${P.master ? "Open the remote" : "Join"}</button><p id="err" style="color:var(--red);min-height:22px"></p></div>
+    <p class="muted"><a href="?" class="muted">← Back</a></p></div>`;
+  $("#code").oninput = e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+  $("#go").onclick = () => {
+    const c = $("#code").value, n = P.master ? "Quizmaster" : $("#nm").value.trim();
+    if (c.length !== 6) { $("#err").textContent = "The code has 6 digits."; return; }
+    if (!n) { $("#err").textContent = "Type your name."; return; }
+    P.code = c; P.name = n; ss.set("pf.me", { id: P.id, code: c, name: n, team: me && me.code === c ? me.team : null });
+    $("#go").disabled = true; $("#go").textContent = "Connecting…";
+    phoneConnect();
+    setTimeout(() => { if (!P.heard) { $("#err").textContent = "No game found with that code. Check it on the TV."; $("#go").disabled = false; $("#go").textContent = "Try again"; try { sb().removeChannel(P.ch); } catch (e) {} P.ch = null; } }, 7000);
+  };
+}
+function phoneConnect() {
+  const ch = sb().channel("pf-" + P.code, { config: { broadcast: { self: false }, presence: { key: P.id } } });
+  P.ch = ch;
+  ch.on("broadcast", { event: "state" }, ({ payload }) => { const first = !P.heard; P.heard = true; const prev = P.st; P.st = payload; if (first) { const me = ss.get("pf.me"); if (!P.master && me && me.team != null && payload.teams[me.team]) { P.team = me.team; sendJoin(); } } onState(prev); })
+    .on("broadcast", { event: "full" }, ({ payload }) => { if (payload && payload.id === P.id) { P.team = null; P.fullMsg = "That team already has 2 phones. Pick another."; phoneDraw(); } })
+    .subscribe(s => { if (s === "SUBSCRIBED") { ch.track({ role: P.master ? "master" : "player" }); ch.send({ type: "broadcast", event: "hi", payload: {} }); } });
+  clearInterval(P.beat); P.beat = setInterval(() => { if (P.team != null && P.st && !inRoster()) sendJoin(); }, 4000);
+}
+const inRoster = () => P.st && P.st.roster.some(r => r[0] === P.id && r[1] === P.team);
+function sendJoin() { P.ch.send({ type: "broadcast", event: "join", payload: { id: P.id, name: P.name, team: P.team } }); const me = ss.get("pf.me") || {}; me.team = P.team; ss.set("pf.me", me); }
+function onState(prev) {
+  const s = P.st;
+  if (!P.master && prev && s.buzz && (!prev.buzz) && s.buzz.team === P.team && navigator.vibrate) navigator.vibrate(200);
+  phoneDraw();
+}
+function phoneDraw() {
+  const s = P.st; if (!s) return;
+  if (P.master) return masterDraw();
+  const myTurn = P.team != null && s.buzz && s.buzz.team === P.team && s.typed == null && (s.buzz.id ? s.buzz.id === P.id : s.phase === "bonuspick") && ["puzzle", "bonus", "bonuspick"].includes(s.phase);
+  if (myTurn) {
+    const k = s.phase + s.round + s.q + (s.buzz.id || "b");
+    if (P.typeKey === k && $("#ans")) return;
+    P.typeKey = k; P.typeEnd = Date.now() + (s.left || 20) * 1000;
+    const t = s.teams[P.team];
+    $("#root").innerHTML = `<div class="phone" style="background:linear-gradient(180deg,${t.col}44,transparent 50%)"><div class="hd"><span style="color:${t.col}">${esc(t.name.toUpperCase())}</span><span id="cd">20s</span></div>
+      <h2 style="font-size:24px;margin:22px 0 6px">${s.phase === "bonuspick" ? "Bonus guess! What's the hidden phrase?" : "You buzzed! What's the phrase?"}</h2><p class="muted" style="margin:0 0 14px">${s.words} words</p>
+      <form id="af" autocomplete="off"><input id="ans" autocapitalize="sentences" autocomplete="off" spellcheck="false" placeholder="Type it here" maxlength="80"><button class="btn apr" style="width:100%;margin-top:14px;font-size:22px">Send</button></form>
+      ${s.phase === "bonuspick" ? `<button class="btn ghost" id="skip" style="width:100%;margin-top:12px">Pass</button>` : ""}</div>`;
+    const send = txt => { P.typeKey = k + "sent"; P.ch.send({ type: "broadcast", event: "answer", payload: { id: P.id, text: txt } }); $("#root").innerHTML = `<div class="phone"><div class="bz"><div class="stat">Sent! Look at the TV.</div></div></div>`; };
+    $("#af").onsubmit = e => { e.preventDefault(); const v = $("#ans").value.trim(); if (v) send(v); };
+    if ($("#skip")) $("#skip").onclick = () => send("(pass)");
+    setTimeout(() => $("#ans") && $("#ans").focus(), 50);
+    clearInterval(P.cdT); P.cdT = setInterval(() => { const c = $("#cd"); if (!c) return clearInterval(P.cdT); const l = Math.max(0, Math.round((P.typeEnd - Date.now()) / 1000)); c.textContent = l + "s"; if (!l) { clearInterval(P.cdT); const v = $("#ans") && $("#ans").value.trim(); send(v || "(out of time)"); } }, 250);
+    return;
+  }
+  if (P.typeKey && !P.typeKey.endsWith("sent") && $("#ans")) P.typeKey = "";
+  if (P.team == null || !s.teams[P.team]) {
+    $("#root").innerHTML = `<div class="page"><h1 style="font-size:24px">Pick your team</h1><p class="muted">Hi ${esc(P.name)}. Up to ${TEAM_CAP} phones per team.</p>${P.fullMsg ? `<p style="color:var(--red)">${esc(P.fullMsg)}</p>` : ""}
+      ${s.teams.map((t, i) => { const n = s.roster.filter(r => r[1] === i).length; return `<button class="pick" data-t="${i}" ${n >= TEAM_CAP ? "disabled" : ""} style="border-color:${t.col}"><span class="dot" style="background:${t.col}"></span><b>${esc(t.name)}</b><span class="muted">${n}/${TEAM_CAP}</span></button>`; }).join("")}</div>`;
+    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { P.team = +b.dataset.t; P.fullMsg = ""; sendJoin(); phoneDraw(); });
+    return;
+  }
+  const t = s.teams[P.team], me = inRoster();
+  const live = ["puzzle", "bonus"].includes(s.phase) || (s.phase === "bonuspick");
+  const locked = s.locked.includes(P.team);
+  let msg = "", can = false;
+  if (!me) msg = "Joining…";
+  else if (s.phase === "lobby") msg = "You're in! Watch the TV.";
+  else if (s.phase === "roundintro") msg = `Round ${s.round} is about to start.`;
+  else if (s.phase === "puzzle" || s.phase === "bonus") {
+    if (s.buzz) msg = s.typed != null ? `${esc(s.buzz.name || s.teams[s.buzz.team].name)} typed “${esc(s.typed)}”. Quizmaster deciding…` : s.buzz.team === P.team ? `${esc(s.buzz.name)} is typing for your team!` : `${esc(s.teams[s.buzz.team].name)} buzzed`;
+    else if (locked) msg = "Wrong answer. Wait for the next one.";
+    else if (s.open) { msg = s.phase === "bonus" ? "BONUS BOARD! Buzz when you know it." : "Buzz when you know it!"; can = true; }
+    else msg = "Watch the TV…";
+  } else if (s.phase === "bonuspick") msg = s.typed != null ? `Bonus guess: “${esc(s.typed)}”` : s.buzz && s.buzz.team === P.team ? "Your team's bonus guess!" : "Bonus guess for another team…";
+  else if (s.phase === "reveal" || s.phase === "bonusreveal") msg = "Answer on the TV";
+  else if (s.phase === "scores") msg = "Scores on the TV";
+  else if (s.phase === "final") msg = "Game over! Thanks for playing.";
+  $("#root").innerHTML = `<div class="phone" style="background:linear-gradient(180deg,${t.col}33,transparent 40%)">
+    <div class="hd"><span style="color:${t.col}">${esc(t.name.toUpperCase())}</span><span>${t.score} PTS</span></div>
+    <div class="bz"><button class="bzb" id="bz" style="background:${t.col}" ${can ? "" : "disabled"}>BUZZ</button></div>
+    <div class="stat">${msg}</div>
+    <p class="muted" style="text-align:center;font-size:14px;margin:6px 0 0">${esc(P.name)} · <a href="#" id="sw" class="muted">change team</a></p></div>`;
+  const bz = $("#bz");
+  const go = e => { e.preventDefault(); if (bz.disabled) return; bz.disabled = true; P.ch.send({ type: "broadcast", event: "buzz", payload: { id: P.id, t: Date.now() } }); if (navigator.vibrate) navigator.vibrate(60); };
+  bz.addEventListener("pointerdown", go);
+  $("#sw").onclick = e => { e.preventDefault(); P.ch.send({ type: "broadcast", event: "leave", payload: { id: P.id } }); P.team = null; const me = ss.get("pf.me") || {}; me.team = null; ss.set("pf.me", me); phoneDraw(); };
+  if (live && "wakeLock" in navigator && !P.wl) navigator.wakeLock.request("screen").then(w => P.wl = w).catch(() => {});
+}
+function masterDraw() {
+  const s = P.st;
+  const btn = (c, label, cls = "") => `<button class="btn ${cls}" data-c="${c}">${label}</button>`;
+  const bz = s.buzz ? `<p style="text-align:center;font:800 20px var(--fd);color:${s.teams[s.buzz.team].col}">${esc(s.buzz.name || s.teams[s.buzz.team].name)} ${s.typed != null ? "typed:" : s.buzz.name ? "is typing…" : "has a bonus guess"}</p>${s.typed != null ? `<p style="text-align:center;font:700 24px var(--fb)">“${esc(s.typed)}”</p>` : ""}` : `<p class="muted" style="text-align:center">${s.open ? "Waiting for a buzz…" : ""}</p>`;
+  $("#root").innerHTML = `<div class="page master"><div class="row" style="justify-content:space-between"><b style="font-family:var(--fm);color:var(--muted)">REMOTE · ${P.code}</b><span class="muted">Round ${s.round} · ${s.phase === "bonus" || s.phase === "bonuspick" ? "bonus" : "phrase " + s.q}</span></div>
+    <div class="card"><p class="muted" style="margin:0;text-align:center">Answer${s.words ? ` · ${s.words} words` : ""}</p><div class="ans">${esc(s.ans || "–")}</div>${bz}</div>
+    <div class="mbtns">${btn("yes", "✓ Right", "ok")}${btn("no", "✗ Wrong", "no")}${btn("reveal", "Reveal", "ghost")}${btn("next", "Next ▶", "apr")}</div>
+    ${s.phase === "bonus" || s.phase === "bonuspick" ? `<div class="mbtns" style="grid-template-columns:1fr">${btn("square", "Open a square", "ghost")}</div>` : ""}
+    <div class="card">${s.teams.map(t => `<div class="row" style="justify-content:space-between"><span style="color:${t.col};font-weight:700">${esc(t.name)}</span><b>${t.score}</b></div>`).join("")}</div></div>`;
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => P.ch.send({ type: "broadcast", event: "cmd", payload: { c: b.dataset.c, code: P.code } }));
+}
+
+/* ---------- start ---------- */
+function home() {
+  $("#root").innerHTML = `<div class="page" style="text-align:center;padding-top:8vh">
+    <svg viewBox="0 0 1600 900" style="width:100%;border-radius:18px;border:4px solid var(--apricot)">${SCENES["A bird in the hand"]()}</svg>
+    <h1 style="font-size:32px;margin-top:18px">The Phrase Files</h1>
+    <p class="muted">Guess the phrase from the picture. A Maths Forensics family game.</p>
+    <button class="btn apr" id="pj" style="width:100%;font-size:22px;margin-top:10px">Join a game on this phone</button>
+    <button class="btn ghost" id="ph" style="width:100%;margin-top:12px">Host on this laptop (the TV)</button>
+    <button class="btn ghost" id="pm" style="width:100%;margin-top:12px">I'm the quizmaster: remote on my phone</button></div>`;
+  $("#pj").onclick = () => phoneStart(false);
+  $("#ph").onclick = () => { H.phase = "setup"; draw(); };
+  $("#pm").onclick = () => phoneStart(true);
+}
+document.addEventListener("keydown", hostKeys);
+const q = new URLSearchParams(location.search);
+if (q.has("host")) { H.phase = "setup"; draw(); } else if (q.has("remote")) phoneStart(true); else if (q.has("join")) phoneStart(false); else home();
+</script>
+</body>
+</html>

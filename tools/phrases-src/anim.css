@@ -1,0 +1,64 @@
+/* puzzle animations: classes sit on wrapper groups so they never fight the drawing's own transform */
+:where(.scene,.page) svg *{transform-box:fill-box;transform-origin:center}
+.hop{animation:hop .9s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-40px)}}
+.flap{animation:flap .3s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(.4)}}
+.flop{animation:flop .5s ease-in-out infinite alternate}@keyframes flop{from{transform:translateY(0) rotate(-14deg)}to{transform:translateY(-50px) rotate(16deg)}}
+.slosh{animation:slosh 1.6s ease-in-out infinite alternate}@keyframes slosh{to{transform:skewY(3deg)}}
+.drip{animation:drip 1.2s ease-in infinite}@keyframes drip{from{transform:translateY(-10px);opacity:1}to{transform:translateY(40px);opacity:0}}
+.pulse{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.15)}}
+.peek{animation:peek 1.4s ease-in-out infinite}@keyframes peek{0%,100%{transform:translateY(30px) scale(.7)}50%{transform:translateY(-6px) scale(1.05)}}
+.rattle{animation:rattle .18s linear infinite alternate}@keyframes rattle{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.bob{animation:bob 2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-18px)}}
+.flash{animation:flash .8s steps(2) infinite}@keyframes flash{50%{opacity:0}}
+.rain{animation:rain .5s linear infinite}@keyframes rain{from{transform:translateY(-20px);opacity:1}to{transform:translateY(60px);opacity:0}}
+.backup{animation:backup 3s ease-in-out infinite}@keyframes backup{0%,10%{transform:translateX(160px)}70%,100%{transform:translateX(-60px)}}
+.chomp-top{animation:chompT 1s ease-in-out infinite}@keyframes chompT{50%{transform:translateY(100px)}}
+.chomp-bot{animation:chompB 1s ease-in-out infinite}@keyframes chompB{50%{transform:translateY(-100px)}}
+.snap{animation:snap 2.4s ease-in infinite}@keyframes snap{0%,40%{transform:rotate(0)}55%,100%{transform:rotate(-24deg)}}
+.fallaway{animation:fallaway 2.4s ease-in infinite}@keyframes fallaway{0%,45%{transform:translate(0,0) rotate(0)}100%{transform:translate(60px,30px) rotate(70deg)}}
+.flutter{animation:flutter .25s ease-in-out infinite alternate}@keyframes flutter{to{transform:scaleX(.3) translateY(-8px)}}
+.dash{animation:dash 2.6s ease-in-out infinite}@keyframes dash{0%{transform:translateX(-160px)}100%{transform:translateX(220px)}}
+.slide-r{animation:slider 2.6s ease-in-out infinite}@keyframes slider{0%,15%{transform:translateX(-80px)}70%,100%{transform:translateX(220px)}}
+.swing{animation:swing 1.6s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.blink{animation:flash 1s steps(2) infinite}
+.spread{animation:spread 2.4s ease-out infinite}@keyframes spread{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
+.pop{animation:popin 2.4s ease-out infinite}@keyframes popin{0%{transform:scale(0)}20%,100%{transform:scale(1)}}
+.stamp{animation:stamp 3s ease-out infinite}@keyframes stamp{0%,45%{transform:scale(2.4);opacity:0}60%,100%{transform:scale(1);opacity:1}}
+.climb{animation:climb 3s linear infinite}@keyframes climb{from{transform:translateY(320px)}to{transform:translateY(-760px)}}
+.spin{animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.wave{animation:wave 2.4s ease-in-out infinite alternate}@keyframes wave{to{transform:translateX(-80px)}}
+.dropfall{animation:dropfall 2s ease-in infinite}@keyframes dropfall{0%{transform:translateY(-60px)}80%,100%{transform:translateY(360px);opacity:0}}
+.splash{animation:splash 2s ease-out infinite}@keyframes splash{0%,75%{opacity:0;transform:scale(.4)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+.twinkle{animation:twinkle 1.8s ease-in-out infinite}@keyframes twinkle{50%{transform:scale(.4);opacity:.4}}
+.roll{animation:roll 3.4s ease-in-out infinite}@keyframes roll{0%{transform:translateX(-300px)}60%,100%{transform:translateX(560px)}}
+.shiver{animation:rattle .08s linear infinite alternate}
+.snow{animation:snow 3s linear infinite}@keyframes snow{from{transform:translateY(-60px) rotate(0)}to{transform:translateY(120px) rotate(180deg)}}
+.envy{animation:envy 3s ease-in-out infinite}@keyframes envy{0%,20%{filter:none}60%,100%{filter:hue-rotate(70deg) saturate(1.6)}}
+.drift{animation:drift 6s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(70px)}}
+.drift2{animation:drift 7s ease-in-out infinite alternate-reverse}
+.hammer{animation:hammer 1s cubic-bezier(.6,0,.9,.4) infinite;transform-origin:95% 85%}@keyframes hammer{0%,100%{transform:rotate(-28deg)}55%{transform:rotate(6deg)}}
+.rear{animation:rear 1.4s ease-in-out infinite;transform-origin:80% 100%}@keyframes rear{50%{transform:rotate(-12deg)}}
+.rear2{animation:rear 1.4s ease-in-out .4s infinite;transform-origin:80% 100%}
+.wag{animation:wag .35s ease-in-out infinite alternate}@keyframes wag{to{transform:rotate(18deg)}}
+.fall{animation:fallcd 3s linear infinite}@keyframes fallcd{from{transform:translateY(120px) rotate(-10deg)}to{transform:translateY(1000px) rotate(25deg)}}
+.trundle{animation:trundle 3.2s ease-in-out infinite alternate}@keyframes trundle{from{transform:translateX(-120px)}to{transform:translateX(80px)}}
+.notes{animation:bob 1s ease-in-out infinite}
+.leap{animation:leap 3.2s ease-in-out infinite}@keyframes leap{0%,20%{transform:translate(0,0)}55%{transform:translate(-200px,-220px)}80%,100%{transform:translate(-380px,-60px)}}
+.leapout{animation:leapout 2.6s ease-out infinite}@keyframes leapout{0%{transform:translateY(240px) scale(.6)}50%,100%{transform:translateY(-10px) scale(1)}}
+.glow{animation:glow 2s ease-in-out infinite}@keyframes glow{50%{transform:scale(1.25);opacity:.75}}
+.walkin{animation:walkin 4s ease-in infinite}@keyframes walkin{from{transform:translateY(60px) scale(1.4)}to{transform:translateY(-160px) scale(.4)}}
+.wobble{animation:wobble 1.2s ease-in-out infinite}@keyframes wobble{25%{transform:rotate(-8deg) translateX(-20px)}75%{transform:rotate(8deg) translateX(20px)}}
+.crack{stroke-dasharray:600;animation:crack 2.4s ease-out infinite}@keyframes crack{from{stroke-dashoffset:600}60%,100%{stroke-dashoffset:0}}
+.rise{animation:rise 4s ease-out infinite alternate}@keyframes rise{from{transform:translateY(90px)}to{transform:translateY(-20px)}}
+.flicker{animation:flicker .3s ease-in-out infinite alternate}@keyframes flicker{to{transform:scaleY(.75)}}
+.lift{animation:lift 2.6s ease-in-out infinite}@keyframes lift{0%,20%{transform:translate(-80px,20px)}70%,100%{transform:translate(60px,-120px) rotate(10deg)}}
+.pullup{animation:pullup 1.8s ease-in-out infinite}@keyframes pullup{0%,20%{transform:translateY(120px)}70%,100%{transform:translateY(0)}}
+.dropin{animation:dropin 2.6s ease-in infinite}@keyframes dropin{0%{transform:translateY(80px);opacity:0}10%{opacity:1}70%,100%{transform:translateY(640px)}}
+.look{animation:look 2s ease-in-out infinite alternate}@keyframes look{to{transform:translateX(-30px)}}
+.blinklid{animation:lid 3s ease-in-out infinite}@keyframes lid{0%,90%,100%{opacity:0}95%{opacity:1}}
+.dashmove{animation:dashmove .8s linear infinite}@keyframes dashmove{to{stroke-dashoffset:-48}}
+.dooropen{animation:door 3.4s ease-in-out infinite;transform-origin:0% 50%}@keyframes door{0%,15%{transform:scaleX(1)}55%,100%{transform:scaleX(.12)}}
+.tipcan{animation:tipcan 3s ease-in-out infinite}@keyframes tipcan{0%{transform:rotate(60deg)}40%,100%{transform:rotate(0)}}
+.fall2{animation:fall2 1.4s linear infinite}@keyframes fall2{from{transform:translateY(0);opacity:1}to{transform:translateY(240px);opacity:0}}
+.tiptoe{animation:tiptoe 3s ease-in-out infinite alternate}@keyframes tiptoe{0%{transform:translateX(-360px)}25%{transform:translate(-180px,-30px)}50%{transform:translateX(0)}75%{transform:translate(180px,-30px)}100%{transform:translateX(360px)}}
+@media (prefers-reduced-motion:reduce){:where(.scene) svg *{animation-duration:0s!important;animation-iteration-count:1!important}}

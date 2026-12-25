@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Phrase Files · Maths Forensics</title>
+<meta name="theme-color" content="#0B122C">
+<link rel="icon" href="/app/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Josefin+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="/app/appnav.js" defer></script>
+<style>
+:root{--ink:#0B122C;--ink2:#070C20;--panel:#111A3D;--line:#26336A;--text:#E8ECF8;--muted:#9AA6CC;--cyan:#00FCF1;--apricot:#FFB86B;--red:#FF5A6E;--green:#3DDC84;--yellow:#FFD84D;
+--fd:"Unbounded","Arial Black",system-ui,sans-serif;--fb:"Josefin Sans","Segoe UI",system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--text);font:400 18px/1.4 var(--fb);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 18px/1 var(--fb);padding:16px 22px;border-radius:14px;border:0;background:var(--cyan);color:var(--ink);text-decoration:none}
+.btn.ghost{background:none;color:var(--text);border:2px solid var(--line)}
+.btn.apr{background:var(--apricot)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+input{font:700 22px var(--fb);padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--ink2);color:var(--text);width:100%}
+h1,h2,h3{font-family:var(--fd);margin:0}
+.muted{color:var(--muted)}
+/* ---------- host (TV) ---------- */
+#tv{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1B2A66,#070C20 70%)}
+#stage{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);overflow:hidden;font-size:calc(min(100vw,177.78vh)/80)}
+.top{position:absolute;left:0;right:0;top:0;height:9%;display:flex;align-items:center;justify-content:space-between;padding:0 2.2%;z-index:5}
+.logo{font:800 1.5em/1 var(--fd);letter-spacing:.02em}.logo b{color:var(--apricot)}
+.round{font:700 1.15em var(--fm);letter-spacing:.14em;color:var(--cyan)}
+.scene{position:absolute;left:13%;right:13%;top:10%;height:60%;border-radius:1.2em;overflow:hidden;border:.35em solid var(--apricot);box-shadow:0 0 0 .3em var(--ink),0 1.5em 3em rgba(0,0,0,.5);background:#000}
+.scene svg{width:100%;height:100%;display:block}
+.teams{position:absolute;left:2%;right:2%;bottom:3.5%;height:17%;display:flex;gap:1.4%}
+.tm{flex:1;border-radius:1em;background:var(--panel);border:.25em solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;position:relative}
+.tm .nm{font:800 1.3em/1.1 var(--fd);text-align:center;padding:0 .4em}
+.tm .sc{font:800 2.6em/1.1 var(--fd);color:var(--yellow)}
+.tm .pl{font-size:.95em;color:var(--muted);min-height:1.2em}
+.tm.buzz{transform:translateY(-4%) scale(1.02);box-shadow:0 0 0 .3em var(--yellow),0 0 3em var(--yellow)}
+.tm.out{opacity:.35}
+.tm .tag{position:absolute;top:-1.4em;font:800 1em var(--fd);background:var(--yellow);color:var(--ink);padding:.25em .7em;border-radius:.6em}
+.banner{position:absolute;left:4%;right:4%;top:71%;height:7%;display:flex;align-items:center;justify-content:center;font:700 1.45em var(--fb);white-space:nowrap;overflow:hidden;color:var(--muted);text-align:center}
+.reveal{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,12,32,.78);z-index:3;animation:fade .3s}
+.reveal h2{font-size:3.6em;line-height:1.15;text-align:center;padding:0 .6em;color:var(--white,#fff)}
+.reveal h2 span{display:inline-block;animation:pop .45s backwards}
+.reveal .who{font:800 1.4em var(--fd);color:var(--yellow);margin-top:.6em;text-align:center}
+.grid9{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);z-index:2}
+.sq{background:linear-gradient(145deg,#2341C8,#14237A);border:.18em solid #0B122C;display:grid;place-items:center;font:800 4em var(--fd);color:var(--cyan);transition:transform .5s,opacity .5s}
+.sq.gone{transform:rotateY(90deg) scale(.6);opacity:0}
+.full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4em;text-align:center;padding:4%}
+.full h1{font-size:4.2em;line-height:1.05}.full h1 em{font-style:normal;color:var(--apricot)}
+.code{font:800 6em/1 var(--fm);letter-spacing:.12em;color:var(--yellow);background:var(--ink2);padding:.15em .4em;border-radius:.2em;border:.06em solid var(--line)}
+.url{font:700 1.8em var(--fb)}
+.roster{display:flex;gap:1.2em;flex-wrap:wrap;justify-content:center}
+.rs{min-width:12em;padding:1em;border-radius:1em;background:var(--panel);border:.25em solid var(--line)}
+.rs h3{font-size:1.25em;margin-bottom:.4em}
+.rs p{margin:.15em 0;font-size:1.15em}
+.keys{position:absolute;bottom:.6%;left:0;right:0;text-align:center;font-size:.8em;color:#5C6799}
+.keys kbd{font:700 1em var(--fm);background:#16214B;border-radius:.3em;padding:.05em .4em;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:1em 2.4em;font-size:1.6em}
+.board div{display:flex;justify-content:space-between;gap:1.4em;padding:.5em 1em;border-radius:.6em;background:var(--panel)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.2) translateY(30%);opacity:0}}
+/* ---------- setup and phones ---------- */
+.page{max-width:640px;margin:0 auto;padding:22px 18px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center}
+.teamin{display:flex;gap:10px;align-items:center;margin:8px 0}
+.dot{width:26px;height:26px;border-radius:50%;flex:none}
+.phone{min-height:100dvh;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.phone .hd{display:flex;justify-content:space-between;align-items:center;font:700 15px var(--fm);letter-spacing:.08em;color:var(--muted)}
+.bz{flex:1;display:grid;place-items:center}
+.bzb{width:min(78vw,52vh);aspect-ratio:1;border-radius:50%;border:10px solid rgba(255,255,255,.25);font:800 clamp(30px,9vw,48px)/1 var(--fd);color:var(--ink);box-shadow:0 14px 0 rgba(0,0,0,.35),inset 0 -12px 0 rgba(0,0,0,.18);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.bzb:active{transform:translateY(8px);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.bzb[disabled]{filter:grayscale(.8) brightness(.55);box-shadow:none}
+.stat{text-align:center;font:800 22px/1.25 var(--fd);min-height:60px}
+.pick{display:flex;align-items:center;gap:14px;width:100%;padding:18px;margin:10px 0;border-radius:16px;background:#16214B;border:3px solid var(--line);color:var(--text);text-align:left}
+.pick b{font:800 20px var(--fd);flex:1}.pick[disabled]{opacity:.4}
+.master .ans{font:800 30px/1.2 var(--fd);color:var(--yellow);text-align:center;margin:10px 0 4px}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mbtns .btn{padding:24px 10px;font-size:20px}
+.ok{background:var(--green)}.no{background:var(--red)}
+/* puzzle animations: classes sit on wrapper groups so they never fight the drawing's own transform */
+:where(.scene,.page) svg *{transform-box:fill-box;transform-origin:center}
+.hop{animation:hop .9s ease-in-out infinite}@keyframes hop{50%{transform:translateY(-40px)}}
+.flap{animation:flap .3s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(.4)}}
+.flop{animation:flop .5s ease-in-out infinite alternate}@keyframes flop{from{transform:translateY(0) rotate(-14deg)}to{transform:translateY(-50px) rotate(16deg)}}
+.slosh{animation:slosh 1.6s ease-in-out infinite alternate}@keyframes slosh{to{transform:skewY(3deg)}}
+.drip{animation:drip 1.2s ease-in infinite}@keyframes drip{from{transform:translateY(-10px);opacity:1}to{transform:translateY(40px);opacity:0}}
+.pulse{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.15)}}
+.peek{animation:peek 1.4s ease-in-out infinite}@keyframes peek{0%,100%{transform:translateY(30px) scale(.7)}50%{transform:translateY(-6px) scale(1.05)}}
+.rattle{animation:rattle .18s linear infinite alternate}@keyframes rattle{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.bob{animation:bob 2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-18px)}}
+.flash{animation:flash .8s steps(2) infinite}@keyframes flash{50%{opacity:0}}
+.rain{animation:rain .5s linear infinite}@keyframes rain{from{transform:translateY(-20px);opacity:1}to{transform:translateY(60px);opacity:0}}
+.backup{animation:backup 3s ease-in-out infinite}@keyframes backup{0%,10%{transform:translateX(160px)}70%,100%{transform:translateX(-60px)}}
+.chomp-top{animation:chompT 1s ease-in-out infinite}@keyframes chompT{50%{transform:translateY(100px)}}
+.chomp-bot{animation:chompB 1s ease-in-out infinite}@keyframes chompB{50%{transform:translateY(-100px)}}
+.snap{animation:snap 2.4s ease-in infinite}@keyframes snap{0%,40%{transform:rotate(0)}55%,100%{transform:rotate(-24deg)}}
+.fallaway{animation:fallaway 2.4s ease-in infinite}@keyframes fallaway{0%,45%{transform:translate(0,0) rotate(0)}100%{transform:translate(60px,30px) rotate(70deg)}}
+.flutter{animation:flutter .25s ease-in-out infinite alternate}@keyframes flutter{to{transform:scaleX(.3) translateY(-8px)}}
+.dash{animation:dash 2.6s ease-in-out infinite}@keyframes dash{0%{transform:translateX(-160px)}100%{transform:translateX(220px)}}
+.slide-r{animation:slider 2.6s ease-in-out infinite}@keyframes slider{0%,15%{transform:translateX(-80px)}70%,100%{transform:translateX(220px)}}
+.swing{animation:swing 1.6s ease-in-out infinite alternate}@keyframes swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.blink{animation:flash 1s steps(2) infinite}
+.spread{animation:spread 2.4s ease-out infinite}@keyframes spread{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
+.pop{animation:popin 2.4s ease-out infinite}@keyframes popin{0%{transform:scale(0)}20%,100%{transform:scale(1)}}
+.stamp{animation:stamp 3s ease-out infinite}@keyframes stamp{0%,45%{transform:scale(2.4);opacity:0}60%,100%{transform:scale(1);opacity:1}}
+.climb{animation:climb 3s linear infinite}@keyframes climb{from{transform:translateY(320px)}to{transform:translateY(-760px)}}
+.spin{animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.wave{animation:wave 2.4s ease-in-out infinite alternate}@keyframes wave{to{transform:translateX(-80px)}}
+.dropfall{animation:dropfall 2s ease-in infinite}@keyframes dropfall{0%{transform:translateY(-60px)}80%,100%{transform:translateY(360px);opacity:0}}
+.splash{animation:splash 2s ease-out infinite}@keyframes splash{0%,75%{opacity:0;transform:scale(.4)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.3)}}
+.twinkle{animation:twinkle 1.8s ease-in-out infinite}@keyframes twinkle{50%{transform:scale(.4);opacity:.4}}
+.roll{animation:roll 3.4s ease-in-out infinite}@keyframes roll{0%{transform:translateX(-300px)}60%,100%{transform:translateX(560px)}}
+.shiver{animation:rattle .08s linear infinite alternate}
+.snow{animation:snow 3s linear infinite}@keyframes snow{from{transform:translateY(-60px) rotate(0)}to{transform:translateY(120px) rotate(180deg)}}
+.envy{animation:envy 3s ease-in-out infinite}@keyframes envy{0%,20%{filter:none}60%,100%{filter:hue-rotate(70deg) saturate(1.6)}}
+.drift{animation:drift 6s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(70px)}}
+.drift2{animation:drift 7s ease-in-out infinite alternate-reverse}
+.hammer{animation:hammer 1s cubic-bezier(.6,0,.9,.4) infinite;transform-origin:95% 85%}@keyframes hammer{0%,100%{transform:rotate(-28deg)}55%{transform:rotate(6deg)}}
+.rear{animation:rear 1.4s ease-in-out infinite;transform-origin:80% 100%}@keyframes rear{50%{transform:rotate(-12deg)}}
+.rear2{animation:rear 1.4s ease-in-out .4s infinite;transform-origin:80% 100%}
+.wag{animation:wag .35s ease-in-out infinite alternate}@keyframes wag{to{transform:rotate(18deg)}}
+.fall{animation:fallcd 3s linear infinite}@keyframes fallcd{from{transform:translateY(120px) rotate(-10deg)}to{transform:translateY(1000px) rotate(25deg)}}
+.trundle{animation:trundle 3.2s ease-in-out infinite alternate}@keyframes trundle{from{transform:translateX(-120px)}to{transform:translateX(80px)}}
+.notes{animation:bob 1s ease-in-out infinite}
+.leap{animation:leap 3.2s ease-in-out infinite}@keyframes leap{0%,20%{transform:translate(0,0)}55%{transform:translate(-200px,-220px)}80%,100%{transform:translate(-380px,-60px)}}
+.leapout{animation:leapout 2.6s ease-out infinite}@keyframes leapout{0%{transform:translateY(240px) scale(.6)}50%,100%{transform:translateY(-10px) scale(1)}}
+.glow{animation:glow 2s ease-in-out infinite}@keyframes glow{50%{transform:scale(1.25);opacity:.75}}
+.walkin{animation:walkin 4s ease-in infinite}@keyframes walkin{from{transform:translateY(60px) scale(1.4)}to{transform:translateY(-160px) scale(.4)}}
+.wobble{animation:wobble 1.2s ease-in-out infinite}@keyframes wobble{25%{transform:rotate(-8deg) translateX(-20px)}75%{transform:rotate(8deg) translateX(20px)}}
+.crack{stroke-dasharray:600;animation:crack 2.4s ease-out infinite}@keyframes crack{from{stroke-dashoffset:600}60%,100%{stroke-dashoffset:0}}
+.rise{animation:rise 4s ease-out infinite alternate}@keyframes rise{from{transform:translateY(90px)}to{transform:translateY(-20px)}}
+.flicker{animation:flicker .3s ease-in-out infinite alternate}@keyframes flicker{to{transform:scaleY(.75)}}
+.lift{animation:lift 2.6s ease-in-out infinite}@keyframes lift{0%,20%{transform:translate(-80px,20px)}70%,100%{transform:translate(60px,-120px) rotate(10deg)}}
+.pullup{animation:pullup 1.8s ease-in-out infinite}@keyframes pullup{0%,20%{transform:translateY(120px)}70%,100%{transform:translateY(0)}}
+.dropin{animation:dropin 2.6s ease-in infinite}@keyframes dropin{0%{transform:translateY(80px);opacity:0}10%{opacity:1}70%,100%{transform:translateY(640px)}}
+.look{animation:look 2s ease-in-out infinite alternate}@keyframes look{to{transform:translateX(-30px)}}
+.blinklid{animation:lid 3s ease-in-out infinite}@keyframes lid{0%,90%,100%{opacity:0}95%{opacity:1}}
+.dashmove{animation:dashmove .8s linear infinite}@keyframes dashmove{to{stroke-dashoffset:-48}}
+.dooropen{animation:door 3.4s ease-in-out infinite;transform-origin:0% 50%}@keyframes door{0%,15%{transform:scaleX(1)}55%,100%{transform:scaleX(.12)}}
+.tipcan{animation:tipcan 3s ease-in-out infinite}@keyframes tipcan{0%{transform:rotate(60deg)}40%,100%{transform:rotate(0)}}
+.fall2{animation:fall2 1.4s linear infinite}@keyframes fall2{from{transform:translateY(0);opacity:1}to{transform:translateY(240px);opacity:0}}
+.tiptoe{animation:tiptoe 3s ease-in-out infinite alternate}@keyframes tiptoe{0%{transform:translateX(-360px)}25%{transform:translate(-180px,-30px)}50%{transform:translateX(0)}75%{transform:translate(180px,-30px)}100%{transform:translateX(360px)}}
+@media (prefers-reduced-motion:reduce){:where(.scene) svg *{animation-duration:0s!important;animation-iteration-count:1!important}}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* The Phrase Files: 40 animated picture puzzles. Each returns the inside of an <svg viewBox="0 0 1600 900">.
+   Pip is Maths Forensics' own detective: an apricot ball with a deerstalker. */
+const C = { ink: "#0B122C", apricot: "#FFB86B", apricotD: "#D9873A", cyan: "#00FCF1", blue: "#1B36FF", red: "#FF5A6E", green: "#3DDC84", white: "#F5F7FF", grey: "#9AA6CC", brown: "#8B5A2B", brownD: "#5E3A18", skin: "#F2C9A0", sky: "#1A2A5E", yellow: "#FFD84D", pink: "#FF8FB1" };
+const st = (o) => Object.entries(o).map(([k, v]) => `${k}="${v}"`).join(" ");
+
+function pip(x, y, s = 1, o = {}) {
+  const body = o.body || C.apricot, mood = o.mood || "smile", f = o.flip ? -1 : 1;
+  const mouths = {
+    smile: `<path d="M-26 22 Q0 46 26 22" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`,
+    o: `<ellipse cx="0" cy="30" rx="16" ry="20" fill="${C.ink}"/>`,
+    wide: `<ellipse cx="0" cy="30" rx="26" ry="24" fill="${C.ink}"/><ellipse cx="0" cy="40" rx="14" ry="8" fill="${C.red}"/>`,
+    sad: `<path d="M-24 40 Q0 18 24 40" fill="none" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`,
+    wince: `<path d="M-26 30 l10 -8 l10 8 l10 -8 l10 8 l10 -8" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/>`,
+    flat: `<path d="M-22 30 H22" stroke="${C.ink}" stroke-width="6" stroke-linecap="round"/>`,
+    whistle: `<circle cx="10" cy="30" r="9" fill="none" stroke="${C.ink}" stroke-width="5"/>`
+  };
+  const arms = { down: [[-62, 10, -96, 70], [62, 10, 96, 70]], up: [[-60, -10, -100, -80], [60, -10, 100, -80]], out: [[-66, 0, -130, -10], [66, 0, 130, -10]], hold: [[-60, 10, -40, 80], [60, 10, 40, 80]], none: [] }[o.arms || "down"];
+  const eyesY = o.eyesUp ? -26 : -14, look = (o.look || 0) * 6;
+  return `<g ${o.cls ? `class="${o.cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s * f} ${s})">
+    ${o.legs === false ? "" : `<path d="M-26 66 l-8 62 M26 66 l8 62" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/><path d="M-46 130 h22 M24 130 h22" stroke="${C.ink}" stroke-width="12" stroke-linecap="round"/>`}
+    ${arms.map(a => `<path d="M${a[0]} ${a[1]} L${a[2]} ${a[3]}" stroke="${C.ink}" stroke-width="9" stroke-linecap="round"/><circle cx="${a[2]}" cy="${a[3]}" r="11" fill="${C.white}" stroke="${C.ink}" stroke-width="4"/>`).join("")}
+    <circle r="74" fill="${body}" stroke="${C.ink}" stroke-width="6"/>
+    <ellipse cx="-24" cy="${eyesY}" rx="17" ry="20" fill="${C.white}" stroke="${C.ink}" stroke-width="4"/><ellipse cx="24" cy="${eyesY}" rx="17" ry="20" fill="${C.white}" stroke="${C.ink}" stroke-width="4"/>
+    <circle cx="${-24 + look}" cy="${eyesY + 3}" r="8" fill="${C.ink}"/><circle cx="${24 + look}" cy="${eyesY + 3}" r="8" fill="${C.ink}"/>
+    ${o.tears ? `<path d="M-28 6 q-4 18 0 26 q4 -8 0 -26z M28 6 q-4 18 0 26 q4 -8 0 -26z" fill="${C.cyan}" class="drip"/>` : ""}
+    ${mouths[mood] || mouths.smile}
+    ${o.hat === false ? "" : `<path d="M-70 -46 Q0 -128 70 -46 Q0 -64 -70 -46z" fill="${C.brown}" stroke="${C.ink}" stroke-width="5"/><path d="M-84 -44 Q0 -60 84 -44" fill="none" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/><path d="M-6 -104 l-8 -16 M6 -104 l8 -16" stroke="${C.brownD}" stroke-width="6" stroke-linecap="round"/>`}
+  </g></g>`;
+}
+const cloud = (x, y, s = 1, fill = C.white, cls = "", extra = "") => `<g ${cls ? `class="${cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s})"><path d="M-110 30 Q-130 -20 -80 -30 Q-70 -80 -10 -70 Q30 -110 80 -60 Q140 -60 130 0 Q150 40 100 40 H-90 Q-120 40 -110 30z" fill="${fill}" ${extra}/></g></g>`;
+const ground = (y = 760, fill = "#22336E") => `<rect x="0" y="${y}" width="1600" height="${900 - y}" fill="${fill}"/>`;
+const sky = (top = "#22356F", bot = "#101A40") => `<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sk)"/>`;
+const star = (x, y, r = 10, fill = C.yellow, cls = "twinkle") => `<g class="${cls}"><path transform="translate(${x} ${y})" d="M0 ${-r} L${r * .3} ${-r * .3} L${r} 0 L${r * .3} ${r * .3} L0 ${r} L${-r * .3} ${r * .3} L${-r} 0 L${-r * .3} ${-r * .3}z" fill="${fill}"/></g>`;
+const egg = (x, y, s = 1, cls = "") => `<ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${44 * s}" fill="#FFF3DE" stroke="${C.ink}" stroke-width="4" ${cls ? `class="${cls}"` : ""}/>`;
+const bird = (x, y, s = 1, cls = "") => `<g ${cls ? `class="${cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="56" ry="44" fill="${C.yellow}" stroke="${C.ink}" stroke-width="5"/><circle cx="40" cy="-34" r="30" fill="${C.yellow}" stroke="${C.ink}" stroke-width="5"/><path d="M66 -36 l26 8 l-26 8z" fill="${C.apricotD}" stroke="${C.ink}" stroke-width="3"/><circle cx="48" cy="-40" r="6" fill="${C.ink}"/><path d="M-20 -6 q30 -10 40 20 q-30 6 -40 -20z" fill="#E8B800" stroke="${C.ink}" stroke-width="4" class="flap"/><path d="M-56 -4 l-30 -16 l4 30z" fill="${C.yellow}" stroke="${C.ink}" stroke-width="4"/></g></g>`;
+const fish = (x, y, s = 1, cls = "", col = C.apricot) => `<g ${cls ? `class="${cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s})"><path d="M-90 0 Q-20 -70 70 0 Q-20 70 -90 0z" fill="${col}" stroke="${C.ink}" stroke-width="5"/><path d="M-86 0 l-50 -40 v80z" fill="${col}" stroke="${C.ink}" stroke-width="5"/><circle cx="36" cy="-10" r="9" fill="${C.white}" stroke="${C.ink}" stroke-width="3"/><circle cx="38" cy="-10" r="4" fill="${C.ink}"/><path d="M56 12 q8 4 14 -2" stroke="${C.ink}" stroke-width="4" fill="none"/></g></g>`;
+const cat = (x, y, s = 1, cls = "", col = "#B5B9C9") => `<g ${cls ? `class="${cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s})"><path d="M60 30 q90 -20 80 -110" fill="none" stroke="${C.ink}" stroke-width="22" stroke-linecap="round"/><path d="M60 30 q90 -20 80 -110" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round"/><ellipse cx="10" cy="30" rx="80" ry="54" fill="${col}" stroke="${C.ink}" stroke-width="5"/><circle cx="-60" cy="-30" r="48" fill="${col}" stroke="${C.ink}" stroke-width="5"/><path d="M-96 -60 l6 -46 l30 30z M-24 -60 l-6 -46 l-30 30z" fill="${col}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="-76" cy="-36" rx="8" ry="12" fill="${C.green}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="-44" cy="-36" rx="8" ry="12" fill="${C.green}" stroke="${C.ink}" stroke-width="3"/><path d="M-66 -14 l6 6 l6 -6" fill="${C.pink}" stroke="${C.ink}" stroke-width="3"/><path d="M-100 -12 h-30 M-100 -4 h-28 M-20 -12 h30 M-20 -4 h28" stroke="${C.ink}" stroke-width="3"/><path d="M-30 80 v-26 M50 80 v-26" stroke="${C.ink}" stroke-width="14" stroke-linecap="round"/></g></g>`;
+const dog = (x, y, s = 1, cls = "", col = "#C98B4E") => `<g ${cls ? `class="${cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s})"><path d="M80 0 q40 -30 30 -70" fill="none" stroke="${C.ink}" stroke-width="16" stroke-linecap="round" class="wag"/><ellipse cx="10" cy="20" rx="84" ry="52" fill="${col}" stroke="${C.ink}" stroke-width="5"/><circle cx="-70" cy="-34" r="50" fill="${col}" stroke="${C.ink}" stroke-width="5"/><ellipse cx="-108" cy="-30" rx="18" ry="40" fill="${C.brownD}" stroke="${C.ink}" stroke-width="4"/><ellipse cx="-34" cy="-30" rx="18" ry="40" fill="${C.brownD}" stroke="${C.ink}" stroke-width="4"/><circle cx="-84" cy="-44" r="7" fill="${C.ink}"/><circle cx="-56" cy="-44" r="7" fill="${C.ink}"/><ellipse cx="-70" cy="-14" rx="14" ry="10" fill="${C.ink}"/><path d="M-40 70 v-20 M60 70 v-20" stroke="${C.ink}" stroke-width="14" stroke-linecap="round"/></g></g>`;
+const horse = (x, y, s = 1, cls = "", col = "#A8673A") => `<g ${cls ? `class="${cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s})"><path d="M-70 60 v110 M-20 60 v110 M70 60 v110 M120 60 v110" stroke="${C.ink}" stroke-width="22" stroke-linecap="round"/><path d="M-70 60 v110 M-20 60 v110 M70 60 v110 M120 60 v110" stroke="${col}" stroke-width="14" stroke-linecap="round"/><ellipse cx="25" cy="40" rx="130" ry="70" fill="${col}" stroke="${C.ink}" stroke-width="5"/><path d="M-80 10 L-150 -120 L-110 -150 L-40 -20z" fill="${col}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M-150 -120 q-60 -10 -70 30 q-4 30 30 30 l30 -10z" fill="${col}" stroke="${C.ink}" stroke-width="5"/><circle cx="-142" cy="-110" r="7" fill="${C.ink}"/><path d="M-120 -150 l-6 -30 l20 20z" fill="${col}" stroke="${C.ink}" stroke-width="4"/><path d="M-110 -148 q40 40 70 128" fill="none" stroke="${C.brownD}" stroke-width="14" stroke-linecap="round"/><path d="M150 20 q60 20 40 100" fill="none" stroke="${C.brownD}" stroke-width="16" stroke-linecap="round" class="wag"/></g></g>`;
+const bubble = (x, y, w, h, txt, size = 54, tail = "left") => `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="30" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/><path d="${tail === "left" ? `M${-w / 2 + 40} ${h / 2 - 4} l-50 50 l90 -50z` : `M${w / 2 - 40} ${h / 2 - 4} l50 50 l-90 -50z`}" fill="${C.white}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/><path d="${tail === "left" ? `M${-w / 2 + 44} ${h / 2 - 6} h40` : `M${w / 2 - 44} ${h / 2 - 6} h-40`}" stroke="${C.white}" stroke-width="10"/><text y="${size * .36}" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="800" font-size="${size}" fill="${C.ink}">${txt}</text></g>`;
+const label = (x, y, txt, size = 60, fill = C.white, extra = "") => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="800" font-size="${size}" fill="${fill}" ${extra}>${txt}</text>`;
+const hand = (x, y, s = 1, cls = "") => `<g ${cls ? `class="${cls}"` : ""}><g transform="translate(${x} ${y}) scale(${s})"><rect x="-60" y="40" width="120" height="200" rx="40" fill="${C.skin}" stroke="${C.ink}" stroke-width="6"/><path d="M-120 60 Q-150 -20 -60 -10 L60 -10 Q140 -30 140 40 Q150 120 60 120 H-60 Q-130 120 -120 60z" fill="${C.skin}" stroke="${C.ink}" stroke-width="6"/><path d="M-120 60 q-60 -40 -40 -90 q20 -20 50 30" fill="${C.skin}" stroke="${C.ink}" stroke-width="6"/><path d="M-60 120 Q0 140 60 120" fill="none" stroke="#D9A57A" stroke-width="5"/></g></g>`;
+const tag = (x, y, txt) => `<g class="swing"><g transform="translate(${x} ${y}) rotate(-12)"><path d="M0 0 h170 l50 50 l-50 50 h-170z" fill="${C.yellow}" stroke="${C.ink}" stroke-width="5"/><circle cx="190" cy="50" r="10" fill="${C.ink}"/><text x="85" y="66" text-anchor="middle" font-family="Unbounded,Arial Black" font-weight="800" font-size="44" fill="${C.ink}">${txt}</text></g></g>`;
+const bricks = (x0, y0, w, h, col = "#9C4A3A") => { let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${col}"/>`; for (let y = y0; y < y0 + h; y += 50) { s += `<path d="M${x0} ${y} H${x0 + w}" stroke="#6E2F24" stroke-width="5"/>`; for (let x = x0 + ((y - y0) / 50 % 2 ? 50 : 0); x < x0 + w; x += 100) s += `<path d="M${x} ${y} v50" stroke="#6E2F24" stroke-width="5"/>`; } return s; };
+const room = () => `<rect width="1600" height="900" fill="#3A2F5E"/><rect y="700" width="1600" height="200" fill="#5E4630"/><path d="M0 700 H1600" stroke="#2B2140" stroke-width="10"/><rect x="1180" y="160" width="260" height="220" fill="#7FC8FF" stroke="${C.white}" stroke-width="14"/><path d="M1310 160 v220 M1180 270 h260" stroke="${C.white}" stroke-width="10"/><rect x="180" y="180" width="200" height="150" fill="${C.apricot}" stroke="${C.yellow}" stroke-width="12"/><path d="M200 300 l60 -70 l40 40 l30 -30 l40 60z" fill="${C.green}"/>`;
+
+const SCENES = {
+  "A bird in the hand": () => `${sky("#2E4A8A", "#162453")}${hand(800, 520, 1.5)}${bird(790, 430, 1.1, "hop")}${star(560, 260, 16)}${star(1060, 220, 12)}`,
+  "A fish out of water": () => `${sky()}<rect x="0" y="640" width="1600" height="260" fill="#6B4A2A"/><path d="M320 640 q-90 -120 -20 -260 h300 q70 140 -20 260z" fill="rgba(127,200,255,.25)" stroke="${C.white}" stroke-width="8"/><path d="M290 470 q160 -30 320 0 v170 h-320z" fill="#3A8DDE" opacity=".7" class="slosh"/>${fish(1000, 590, 1.3, "flop")}<path d="M1120 470 q10 -30 20 0 q-10 20 -20 0z M1180 500 q10 -30 20 0 q-10 20 -20 0z" fill="${C.cyan}" class="drip"/>${label(1000, 380, "?!", 90, C.yellow, 'class="pulse"')}`,
+  "A frog in your throat": () => `${sky("#3B2B6A", "#1B1540")}${pip(800, 470, 2.2, { mood: "wide", arms: "hold" })}<g class="peek"><g transform="translate(800 552)"><circle r="34" fill="${C.green}" stroke="${C.ink}" stroke-width="5"/><circle cx="-16" cy="-24" r="12" fill="${C.white}" stroke="${C.ink}" stroke-width="4"/><circle cx="16" cy="-24" r="12" fill="${C.white}" stroke="${C.ink}" stroke-width="4"/><circle cx="-16" cy="-22" r="5" fill="${C.ink}"/><circle cx="16" cy="-22" r="5" fill="${C.ink}"/></g></g>${bubble(1260, 260, 360, 140, "RIBBIT!", 54)}`,
+  "A storm in a teacup": () => `${sky("#2A3C74", "#141E46")}<g class="rattle"><path d="M520 480 h460 q-20 260 -230 260 q-210 0 -230 -260z" fill="${C.white}" stroke="${C.ink}" stroke-width="8"/><path d="M975 540 q120 0 100 90 q-20 70 -120 40" fill="none" stroke="${C.ink}" stroke-width="30"/><path d="M975 540 q120 0 100 90 q-20 70 -120 40" fill="none" stroke="${C.white}" stroke-width="16"/><ellipse cx="750" cy="482" rx="230" ry="30" fill="#8B5A2B" stroke="${C.ink}" stroke-width="6"/><ellipse cx="750" cy="760" rx="300" ry="34" fill="${C.white}" stroke="${C.ink}" stroke-width="6"/></g>${cloud(750, 300, 1.2, "#5B6280", "bob")}<path d="M760 340 l-40 80 h40 l-30 90 l90 -120 h-44 l34 -50z" fill="${C.yellow}" stroke="${C.ink}" stroke-width="4" class="flash"/><path d="M640 360 l-14 40 M690 370 l-14 40 M830 370 l-14 40 M880 360 l-14 40" stroke="${C.cyan}" stroke-width="7" stroke-linecap="round" class="rain"/>`,
+  "Back to the drawing board": () => `${sky()}${ground()}<g transform="translate(360 0)"><path d="M0 760 L80 300 M240 760 L160 300 M120 300 v460" stroke="${C.brown}" stroke-width="16"/><rect x="-20" y="250" width="280" height="300" fill="${C.white}" stroke="${C.ink}" stroke-width="7"/><path d="M20 300 q60 80 120 -10 q40 120 90 20 M30 460 l200 -60 M40 400 l180 90" stroke="${C.ink}" stroke-width="6" fill="none"/><path d="M10 270 l240 260 M250 270 l-240 260" stroke="${C.red}" stroke-width="12" opacity=".8"/></g>${pip(1060, 610, 1.1, { mood: "sad", arms: "out", flip: true, cls: "backup" })}<g class="pulse"><path d="M940 360 H760" stroke="${C.yellow}" stroke-width="26" stroke-linecap="round"/><path d="M790 310 l-60 50 l60 50" fill="none" stroke="${C.yellow}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></g>${label(860, 290, "BACK", 64, C.yellow)}`,
+  "Bite the bullet": () => `${sky("#3A1F3F", "#1A0E22")}<g class="chomp-top"><path d="M380 260 h840 q40 0 40 60 v60 h-920 v-60 q0 -60 40 -60z" fill="${C.pink}" stroke="${C.ink}" stroke-width="7"/>${[0,1,2,3,4,5,6,7].map(i => `<path d="M${400 + i * 105} 380 h100 v70 q-50 30 -100 0z" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/>`).join("")}</g><g transform="translate(800 520)"><rect x="-200" y="-36" width="300" height="72" rx="10" fill="#D4A017" stroke="${C.ink}" stroke-width="6"/><path d="M100 -36 q140 0 140 36 q0 36 -140 36z" fill="#B5B9C9" stroke="${C.ink}" stroke-width="6"/></g><g class="chomp-bot"><path d="M380 780 h840 q40 0 40 -60 v-60 h-920 v60 q0 60 40 60z" fill="${C.pink}" stroke="${C.ink}" stroke-width="7"/>${[0,1,2,3,4,5,6,7].map(i => `<path d="M${400 + i * 105} 660 h100 v-70 q-50 -30 -100 0z" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/>`).join("")}</g>`,
+  "Break a leg": () => `<rect width="1600" height="900" fill="#14102A"/><path d="M0 0 h300 q-40 450 60 900 H0z M1600 0 h-300 q40 450 -60 900 H1600z" fill="#A8243C" stroke="#6E1426" stroke-width="10"/><path d="M0 0 H1600 v90 q-800 60 -1600 0z" fill="#C9304C"/><path d="M800 90 L520 820 H1080z" fill="rgba(255,216,77,.12)"/><rect y="760" width="1600" height="140" fill="#5E4630"/><g transform="translate(800 520)"><rect x="-170" y="-40" width="340" height="40" fill="${C.brown}" stroke="${C.ink}" stroke-width="6"/><rect x="-170" y="-260" width="40" height="230" fill="${C.brown}" stroke="${C.ink}" stroke-width="6"/><path d="M-150 0 v240 M150 0 v240 M-60 0 v240" stroke="${C.brownD}" stroke-width="30"/><g class="snap"><path d="M60 0 v110" stroke="${C.brownD}" stroke-width="30"/></g><path d="M60 130 v110" stroke="${C.brownD}" stroke-width="30" class="fallaway"/><path d="M30 120 l20 -14 l14 18 l18 -16" stroke="${C.yellow}" stroke-width="6" fill="none" class="flash"/></g>${label(800, 220, "SNAP!", 80, C.yellow, 'class="pulse"')}`,
+  "Butterflies in your stomach": () => `${sky("#2A4A6E", "#132640")}${pip(800, 480, 2.4, { mood: "wince", arms: "hold" })}<circle cx="800" cy="540" r="96" fill="rgba(255,255,255,.35)" stroke="${C.white}" stroke-width="6" stroke-dasharray="14 10"/>${[[760, 520, C.pink, 0], [840, 560, C.cyan, .3], [800, 600, C.yellow, .6], [830, 500, C.green, .9]].map(([x, y, c, d]) => `<g transform="translate(${x} ${y})"><g class="flutter" style="animation-delay:${d}s"><path d="M0 0 q-30 -30 -34 0 q4 26 34 0z M0 0 q30 -30 34 0 q-4 26 -34 0z" fill="${c}" stroke="${C.ink}" stroke-width="3"/></g></g>`).join("")}`,
+  "Cat got your tongue?": () => `${sky()}${ground()}${pip(420, 560, 1.5, { mood: "wide", arms: "out" })}${label(420, 300, "?", 140, C.yellow, 'class="pulse"')}<g class="dash">${cat(1100, 640, 1.1)}<path d="M990 600 q-120 -60 -230 -30" fill="none" stroke="${C.pink}" stroke-width="28" stroke-linecap="round"/><path d="M990 600 q-120 -60 -230 -30" fill="none" stroke="#E06A8F" stroke-width="4" stroke-dasharray="1 30"/></g>`,
+  "Cost an arm and a leg": () => `${sky("#2B3F6E", "#152246")}<rect x="980" y="430" width="420" height="330" rx="20" fill="#5B6280" stroke="${C.ink}" stroke-width="7"/><rect x="1020" y="460" width="340" height="110" fill="#0A1A12" stroke="${C.ink}" stroke-width="5"/><text x="1190" y="545" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="76" fill="${C.green}" class="blink">£££££</text>${[0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${1040 + c * 110}" y="${600 + r * 50}" width="90" height="36" rx="8" fill="${C.grey}"/>`).join("")).join("")}<g class="slide-r"><g transform="translate(560 560) rotate(-20)"><rect x="-160" y="-34" width="320" height="68" rx="34" fill="${C.skin}" stroke="${C.ink}" stroke-width="6"/><circle cx="170" cy="0" r="44" fill="${C.skin}" stroke="${C.ink}" stroke-width="6"/></g><g transform="translate(600 690)"><rect x="-190" y="-36" width="330" height="72" rx="36" fill="${C.skin}" stroke="${C.ink}" stroke-width="6"/><path d="M140 -36 h60 q30 0 30 40 v32 h-90z" fill="${C.ink}"/></g></g>${tag(220, 230, "PRICE")}`,
+  "Cry over spilt milk": () => `${sky()}<rect y="640" width="1600" height="260" fill="#6B4A2A"/><g transform="translate(1000 600) rotate(80)"><path d="M-70 -110 h140 l-20 220 h-100z" fill="rgba(255,255,255,.45)" stroke="${C.white}" stroke-width="7"/></g><path d="M980 640 q-200 10 -260 60 q120 50 420 30 q90 -30 -20 -90z" fill="${C.white}" class="spread"/>${pip(420, 520, 1.6, { mood: "sad", tears: true, arms: "hold" })}`,
+  "Don't count your chickens": () => `${sky("#2E5A3A", "#163020")}${ground(700, "#4A7A3A")}<ellipse cx="800" cy="680" rx="300" ry="70" fill="#B08040" stroke="${C.ink}" stroke-width="6"/>${egg(680, 620)}${egg(800, 600)}${egg(920, 620)}${[["1", 680], ["2", 800], ["3", 920]].map(([n, x], i) => label(x, 500, n, 80, C.yellow, `class="pop" style="animation-delay:${i * .5}s"`)).join("")}<g class="stamp"><circle cx="800" cy="560" r="300" fill="none" stroke="${C.red}" stroke-width="36"/><path d="M590 350 L1010 770" stroke="${C.red}" stroke-width="36"/></g>`,
+  "Driving me up the wall": () => `${sky()}${bricks(900, 0, 700, 900)}<g class="climb"><g transform="translate(1000 600) rotate(-90)"><rect x="-150" y="-60" width="300" height="90" rx="30" fill="${C.red}" stroke="${C.ink}" stroke-width="6"/><path d="M-90 -60 l40 -60 h110 l40 60z" fill="${C.red}" stroke="${C.ink}" stroke-width="6"/><path d="M-60 -64 l26 -42 h40 v42z M20 -64 v-42 h30 l26 42z" fill="#9FD8FF"/><circle cx="-90" cy="36" r="36" fill="${C.ink}" class="spin"/><circle cx="90" cy="36" r="36" fill="${C.ink}" class="spin"/></g></g>${pip(500, 620, 1.3, { mood: "o", arms: "up" })}`,
+  "Drop in the ocean": () => `${sky("#2D6CB4", "#16407A")}<path d="M0 520 q100 -30 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V900 H0z" fill="#1557A8" class="wave"/><rect y="560" width="1600" height="340" fill="#0F4488"/><path d="M800 120 q-40 70 -40 110 a40 40 0 0 0 80 0 q0 -40 -40 -110z" fill="${C.cyan}" stroke="${C.white}" stroke-width="5" class="dropfall"/><g class="splash"><path d="M760 540 l-30 -40 M800 530 v-50 M840 540 l30 -40" stroke="${C.white}" stroke-width="8" stroke-linecap="round"/></g>`,
+  "Elephant in the room": () => `${room()}<rect x="420" y="500" width="760" height="220" rx="40" fill="#7A3E8A" stroke="${C.ink}" stroke-width="7"/><rect x="380" y="440" width="100" height="280" rx="40" fill="#8E4AA0" stroke="${C.ink}" stroke-width="7"/><rect x="1120" y="440" width="100" height="280" rx="40" fill="#8E4AA0" stroke="${C.ink}" stroke-width="7"/><g class="bob"><g transform="translate(800 440)"><ellipse rx="230" ry="150" fill="#9AA0B8" stroke="${C.ink}" stroke-width="7"/><circle cx="-210" cy="-80" r="110" fill="#9AA0B8" stroke="${C.ink}" stroke-width="7"/><ellipse cx="-150" cy="-90" rx="80" ry="110" fill="#B4B9CC" stroke="${C.ink}" stroke-width="6"/><circle cx="-250" cy="-110" r="12" fill="${C.ink}"/><path d="M-290 -40 q-60 80 0 180 q20 20 30 -4 q-40 -80 10 -150" fill="#9AA0B8" stroke="${C.ink}" stroke-width="7"/></g></g>${pip(1380, 600, 1, { mood: "whistle", look: 1, flip: true })}<path d="M1300 470 q20 -30 40 -10 M1330 430 q20 -30 40 -10" stroke="${C.yellow}" stroke-width="6" fill="none" class="twinkle"/>`,
+  "Every cloud has a silver lining": () => `${sky("#3A4A7A", "#1A2448")}<defs><linearGradient id="silv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#B8C2D8"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>${[[400, 300, 1.2], [1100, 250, 1.4], [760, 560, 1.3], [1300, 620, 1]].map(([x, y, s], i) => cloud(x, y, s, "#6B7390", "bob", `stroke="url(#silv)" stroke-width="16" style="animation-delay:${i * .4}s"`)).join("")}${star(300, 220, 18, C.white)}${star(1240, 160, 16, C.white)}${star(900, 470, 14, C.white)}${star(1420, 560, 14, C.white)}`,
+  "Fish and chips": () => `${sky("#2B4A7A", "#152644")}<path d="M560 420 L1040 420 L940 820 L660 820z" fill="${C.white}" stroke="${C.ink}" stroke-width="7"/><path d="M600 440 h400" stroke="${C.blue}" stroke-width="10"/>${[0,1,2,3,4,5,6].map(i => `<rect x="${640 + i * 50}" y="${300 + (i % 3) * 20}" width="34" height="170" rx="6" fill="${C.yellow}" stroke="${C.ink}" stroke-width="5" transform="rotate(${(i - 3) * 6} ${657 + i * 50} 470)"/>`).join("")}${fish(1180, 360, 1.2, "bob")}<g transform="translate(1260 380) rotate(30)"><rect x="-17" y="-60" width="34" height="120" rx="6" fill="${C.yellow}" stroke="${C.ink}" stroke-width="5"/></g>`,
+  "Flat as a pancake": () => `${sky()}${ground()}<g class="roll"><rect x="-60" y="380" width="380" height="200" rx="20" fill="${C.yellow}" stroke="${C.ink}" stroke-width="7"/><rect x="60" y="300" width="170" height="110" fill="#9FD8FF" stroke="${C.ink}" stroke-width="7"/><circle cx="40" cy="640" r="130" fill="#5B6280" stroke="${C.ink}" stroke-width="8"/><circle cx="260" cy="680" r="80" fill="${C.ink}"/></g><g transform="translate(1050 740)"><ellipse rx="240" ry="26" fill="${C.apricot}" stroke="${C.ink}" stroke-width="6"/><circle cx="-60" cy="-6" r="8" fill="${C.white}"/><circle cx="60" cy="-6" r="8" fill="${C.white}"/><circle cx="-60" cy="-4" r="4" fill="${C.ink}"/><circle cx="60" cy="-4" r="4" fill="${C.ink}"/><path d="M-80 -20 Q0 -46 80 -20" fill="${C.brown}" stroke="${C.ink}" stroke-width="4"/></g>${label(1050, 560, "SQUASH!", 70, C.yellow, 'class="pulse"')}`,
+  "Get cold feet": () => `${sky("#9FD8FF", "#4A90D0")}${ground(720, "#E8F4FF")}${pip(800, 420, 1.6, { mood: "wince", body: "#A8D8FF", arms: "hold", cls: "shiver" })}<rect x="640" y="560" width="320" height="200" rx="20" fill="rgba(180,230,255,.75)" stroke="${C.white}" stroke-width="8"/><path d="M670 590 l60 40 M880 600 l40 60" stroke="${C.white}" stroke-width="6"/>${[[300, 200], [1300, 260], [500, 120], [1100, 120], [1400, 500], [220, 520]].map(([x, y], i) => star(x, y, 20, C.white, "snow")).join("")}${label(800, 140, "BRRR!", 80, C.ink)}`,
+  "Green with envy": () => `${sky("#2B2F5E", "#14173A")}${pip(480, 520, 1.6, { mood: "sad", look: 1, cls: "envy" })}${pip(1120, 520, 1.6, { mood: "smile", arms: "up" })}<g class="bob"><g transform="translate(1270 300)"><path d="M-70 -80 h140 q0 140 -70 150 q-70 -10 -70 -150z" fill="${C.yellow}" stroke="${C.ink}" stroke-width="6"/><rect x="-14" y="66" width="28" height="50" fill="${C.yellow}" stroke="${C.ink}" stroke-width="5"/><rect x="-60" y="110" width="120" height="30" rx="6" fill="${C.brown}" stroke="${C.ink}" stroke-width="5"/></g></g>`,
+  "Head in the clouds": () => `${sky("#5A9AE0", "#2A5AA8")}${ground(780, "#3A7A3A")}<path d="M770 760 V260 M830 760 V260" stroke="${C.ink}" stroke-width="10"/><rect x="772" y="260" width="56" height="500" fill="${C.apricot}"/><g transform="translate(800 820)"><ellipse rx="110" ry="60" fill="${C.apricot}" stroke="${C.ink}" stroke-width="6"/></g>${pip(800, 210, 1.1, { mood: "smile", legs: false, arms: "none" })}${cloud(560, 230, 1.2, C.white, "drift")}${cloud(1080, 190, 1.1, C.white, "drift2")}${cloud(820, 130, .8, C.white, "drift")}`,
+  "Hit the nail on the head": () => `${sky()}<rect y="700" width="1600" height="200" fill="#8B5A2B"/><g transform="translate(820 560)"><rect x="-10" y="0" width="20" height="160" fill="#B5B9C9" stroke="${C.ink}" stroke-width="4"/><circle cy="-40" r="64" fill="${C.apricot}" stroke="${C.ink}" stroke-width="6"/><circle cx="-22" cy="-48" r="10" fill="${C.ink}"/><circle cx="22" cy="-48" r="10" fill="${C.ink}"/><path d="M-20 -14 q20 14 40 0" stroke="${C.ink}" stroke-width="5" fill="none"/></g><g class="hammer"><rect x="900" y="210" width="40" height="320" rx="10" fill="${C.brown}" stroke="${C.ink}" stroke-width="6" transform="rotate(40 920 370)"/><rect x="700" y="230" width="230" height="110" rx="16" fill="#5B6280" stroke="${C.ink}" stroke-width="6" transform="rotate(40 815 285)"/></g><g class="flash">${star(700, 420, 26)}${star(950, 430, 22)}${star(820, 360, 18)}</g>`,
+  "Hold your horses": () => `${sky()}${ground()}${horse(1100, 520, 1, "rear")}${horse(1380, 560, .8, "rear2", "#6E4A2A")}${pip(380, 600, 1.3, { mood: "wince", arms: "out" })}<path d="M546 590 Q800 640 940 400 M546 590 Q900 700 1260 470" fill="none" stroke="${C.brownD}" stroke-width="8"/>${label(380, 340, "WHOA!", 70, C.yellow, 'class="pulse"')}`,
+  "In the doghouse": () => `${sky("#2B3A6E", "#121C40")}${ground(760, "#3A6A3A")}<path d="M500 760 V440 L800 220 L1100 440 V760z" fill="#B23A3A" stroke="${C.ink}" stroke-width="8"/><path d="M460 460 L800 190 L1140 460" fill="none" stroke="${C.brownD}" stroke-width="40" stroke-linecap="round"/><path d="M680 760 V560 a120 120 0 0 1 240 0 V760z" fill="#140A0A"/>${pip(800, 650, .95, { mood: "sad", legs: false, arms: "none" })}<rect x="700" y="380" width="200" height="60" rx="10" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/>${label(800, 425, "DOG", 40, C.ink)}${dog(1320, 680, .9)}${label(1340, 520, "?", 90, C.yellow, 'class="pulse"')}`,
+  "It's raining cats and dogs": () => `${sky("#3A4466", "#1B2140")}${cloud(450, 160, 1.5, "#5B6280")}${cloud(1150, 150, 1.6, "#5B6280")}${cloud(800, 110, 1.2, "#6B7390")}${[[300, 0, "c"], [620, .6, "d"], [920, 1.2, "c"], [1240, .3, "d"], [460, 1.6, "d"], [1080, 2, "c"], [1420, 1, "c"]].map(([x, d, k]) => `<g class="fall" style="animation-delay:${d}s">${k === "c" ? cat(x, 0, .45) : dog(x, 0, .45)}</g>`).join("")}${pip(1400, 720, .8, { mood: "o", arms: "up" })}`,
+  "Jump on the bandwagon": () => `${sky()}${ground()}<g class="trundle"><rect x="300" y="520" width="620" height="170" rx="16" fill="#C9304C" stroke="${C.ink}" stroke-width="7"/><circle cx="400" cy="710" r="64" fill="${C.brown}" stroke="${C.ink}" stroke-width="7"/><circle cx="820" cy="710" r="64" fill="${C.brown}" stroke="${C.ink}" stroke-width="7"/><circle cx="460" cy="460" r="70" fill="${C.white}" stroke="${C.ink}" stroke-width="7"/><path d="M420 430 l80 60 M500 430 l-80 60" stroke="${C.red}" stroke-width="6"/><path d="M640 470 l140 -40 v60 l-140 -20z" fill="${C.yellow}" stroke="${C.ink}" stroke-width="6"/><text x="610" y="640" text-anchor="middle" font-family="Unbounded,Arial Black" font-weight="800" font-size="70" fill="${C.yellow}">BAND</text></g><g class="notes">${label(560, 300, "♪", 90, C.cyan)}${label(780, 260, "♫", 100, C.yellow)}</g>${pip(1220, 520, 1.1, { mood: "wide", arms: "up", flip: true, cls: "leap" })}`,
+  "Keep your chin up": () => `${sky("#4A3A7A", "#221A44")}<g transform="translate(800 470) rotate(-14)"><path d="M-170 -40 a170 170 0 0 1 340 0 q0 120 -70 190 q-60 120 -100 170 q-40 -50 -100 -170 q-70 -70 -70 -190z" fill="${C.apricot}" stroke="${C.ink}" stroke-width="7"/><circle cx="-60" cy="-60" r="22" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/><circle cx="60" cy="-60" r="22" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/><circle cx="-56" cy="-66" r="9" fill="${C.ink}"/><circle cx="64" cy="-66" r="9" fill="${C.ink}"/><path d="M-50 60 q50 40 100 0" stroke="${C.ink}" stroke-width="7" fill="none"/></g><g class="pulse"><path d="M1060 760 V300" stroke="${C.yellow}" stroke-width="30" stroke-linecap="round"/><path d="M990 380 l70 -80 l70 80" fill="none" stroke="${C.yellow}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  "Let the cat out of the bag": () => `${sky()}${ground()}<path d="M520 760 q-80 -260 60 -380 h300 q140 120 60 380z" fill="#C9A26B" stroke="${C.ink}" stroke-width="8"/><path d="M570 390 q160 40 320 0" stroke="${C.brownD}" stroke-width="10" fill="none"/><g class="leapout">${cat(760, 300, 1)}</g>${label(1180, 300, "MEOW!", 70, C.yellow, 'class="pulse"')}`,
+  "Light at the end of the tunnel": () => `<rect width="1600" height="900" fill="#05070F"/><defs><radialGradient id="lt"><stop offset="0" stop-color="#FFFBE0"/><stop offset=".4" stop-color="#FFD84D"/><stop offset="1" stop-color="#FFD84D" stop-opacity="0"/></radialGradient></defs>${[0, 1, 2, 3, 4, 5].map(i => { const k = 1 - i * .15; return `<path d="M${800 - 700 * k} ${900} V${450 - 300 * k} a${700 * k} ${380 * k} 0 0 1 ${1400 * k} 0 V900" fill="none" stroke="#2A2F48" stroke-width="${30 * k}"/>`; }).join("")}<circle cx="800" cy="520" r="220" fill="url(#lt)" class="glow"/><path d="M0 900 L760 560 H840 L1600 900z" fill="#1A1E30"/>${pip(800, 760, .9, { mood: "smile", cls: "walkin" })}`,
+  "On thin ice": () => `${sky("#9FD8FF", "#5AA0E0")}<rect y="600" width="1600" height="300" fill="#1E5AA8"/><rect y="590" width="1600" height="26" fill="#E8F6FF" stroke="${C.white}" stroke-width="2"/>${label(260, 680, "THIN", 60, C.white)}${pip(800, 440, 1.3, { mood: "wince", arms: "out", cls: "wobble" })}<path d="M800 596 l-60 4 l-40 -6 l-50 8 M800 596 l70 6 l40 -8 l60 10" stroke="${C.ink}" stroke-width="6" fill="none" class="crack"/>`,
+  "Once in a blue moon": () => `<rect width="1600" height="900" fill="#070B22"/>${[[200, 140], [420, 300], [1300, 160], [1480, 360], [980, 120], [600, 90], [1200, 520], [300, 560]].map(([x, y]) => star(x, y, 10, C.white)).join("")}<circle cx="800" cy="420" r="230" fill="#4A7CFF" stroke="#9FC0FF" stroke-width="10" class="rise"/><circle cx="720" cy="360" r="40" fill="#3A64D8"/><circle cx="880" cy="480" r="56" fill="#3A64D8"/><circle cx="860" cy="330" r="22" fill="#3A64D8"/>${label(1260, 760, "×1", 120, C.yellow, 'class="pulse"')}${ground(800, "#0F1530")}`,
+  "Piece of cake": () => `${sky("#4A2E5E", "#22143A")}<path d="M380 760 V520 a420 120 0 0 1 840 0 V760z" fill="#F2C9A0" stroke="${C.ink}" stroke-width="8"/><path d="M380 520 a420 120 0 0 0 840 0" fill="none" stroke="${C.ink}" stroke-width="8"/><path d="M380 600 q420 140 840 0" fill="none" stroke="${C.pink}" stroke-width="30"/><path d="M380 520 q60 60 120 0 q60 60 120 0 q60 60 120 0 q60 60 120 0 q60 60 120 0 q60 60 120 0 q60 60 120 0" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/>${[520, 700, 880, 1060].map(x => `<rect x="${x}" y="380" width="22" height="100" fill="${C.cyan}" stroke="${C.ink}" stroke-width="4"/><path d="M${x + 11} 350 q-14 18 0 30 q14 -12 0 -30z" fill="${C.yellow}" class="flicker"/>`).join("")}<g class="lift"><path d="M1260 760 V600 l220 -60 V760z" fill="#F2C9A0" stroke="${C.ink}" stroke-width="7"/><path d="M1260 600 l220 -60" stroke="${C.white}" stroke-width="18"/></g>`,
+  "Pull your socks up": () => `${sky()}${ground()}${pip(800, 300, 1.3, { mood: "wince", arms: "hold", legs: false })}<path d="M740 400 V720 M860 400 V720" stroke="${C.ink}" stroke-width="12"/><g class="pullup">${[700, 820].map(x => `<rect x="${x}" y="520" width="80" height="200" fill="${C.red}" stroke="${C.ink}" stroke-width="5"/><path d="M${x} 560 h80 M${x} 600 h80 M${x} 640 h80" stroke="${C.white}" stroke-width="14"/>`).join("")}</g><path d="M690 720 h110 v40 h-130z M810 720 h110 v40 h-130z" fill="${C.ink}"/><g class="pulse"><path d="M1060 720 V420" stroke="${C.yellow}" stroke-width="26" stroke-linecap="round"/><path d="M1000 480 l60 -70 l60 70" fill="none" stroke="${C.yellow}" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  "Putting all your eggs in one basket": () => `${sky("#2E5A3A", "#163020")}${ground(760, "#4A7A3A")}${[350, 1250].map(x => `<path d="M${x - 130} 620 h260 l-30 140 h-200z" fill="#B08040" stroke="${C.ink}" stroke-width="6"/>${label(x, 560, "0", 60, C.grey)}`).join("")}<path d="M630 560 h340 l-40 200 h-260z" fill="#C99A55" stroke="${C.ink}" stroke-width="7"/><path d="M640 560 q160 -230 320 0" fill="none" stroke="${C.brownD}" stroke-width="16"/>${[0, 1, 2, 3, 4].map(i => `<g class="dropin" style="animation-delay:${i * .5}s">${egg(700 + i * 50, 0, .8)}</g>`).join("")}`,
+  "See eye to eye": () => `${sky("#3A2B6A", "#1A1440")}${[[460, 450, 1], [1140, 450, -1]].map(([x, y, d]) => `<g transform="translate(${x} ${y})"><ellipse rx="220" ry="150" fill="${C.white}" stroke="${C.ink}" stroke-width="8"/><circle cx="${d * 80}" r="90" fill="#3A8DDE" stroke="${C.ink}" stroke-width="6" class="look"/><circle cx="${d * 80}" r="44" fill="${C.ink}"/><circle cx="${d * 80 + 22}" cy="-22" r="14" fill="${C.white}"/><path d="M-220 0 q220 -260 440 0" fill="none" stroke="${C.ink}" stroke-width="10" class="blinklid"/></g>`).join("")}<path d="M700 450 H900" stroke="${C.yellow}" stroke-width="10" stroke-dasharray="20 16" class="dashmove"/>`,
+  "Skeleton in the closet": () => `${room()}<rect x="560" y="160" width="480" height="560" fill="#7A4A26" stroke="${C.ink}" stroke-width="8"/><rect x="590" y="190" width="420" height="510" fill="#140A0A"/><g class="rattle"><g transform="translate(800 440)"><circle cy="-140" r="70" fill="${C.white}" stroke="${C.ink}" stroke-width="5"/><ellipse cx="-24" cy="-146" rx="16" ry="20" fill="${C.ink}"/><ellipse cx="24" cy="-146" rx="16" ry="20" fill="${C.ink}"/><path d="M-26 -100 h52" stroke="${C.ink}" stroke-width="5" stroke-dasharray="6 4"/><path d="M0 -70 V110 M-80 -30 h160 M-70 0 h140 M-60 30 h120 M0 110 l-60 140 M0 110 l60 140 M-90 -40 l-40 120 M90 -40 l40 120" stroke="${C.white}" stroke-width="16" stroke-linecap="round"/></g></g><g class="dooropen"><rect x="560" y="160" width="240" height="560" fill="#9A5E32" stroke="${C.ink}" stroke-width="8"/><circle cx="770" cy="440" r="14" fill="${C.yellow}"/></g>`,
+  "Spill the beans": () => `${sky()}<rect y="640" width="1600" height="260" fill="#6B4A2A"/><g class="tipcan"><g transform="translate(620 520) rotate(-70)"><rect x="-110" y="-150" width="220" height="300" rx="16" fill="#B5B9C9" stroke="${C.ink}" stroke-width="7"/><rect x="-110" y="-80" width="220" height="150" fill="${C.blue}"/><text y="20" text-anchor="middle" font-family="Unbounded,Arial Black" font-weight="800" font-size="46" fill="${C.white}" transform="rotate(90)">BEANS</text></g></g>${[[820, 640], [880, 660], [940, 650], [1000, 670], [860, 690], [960, 700], [1060, 690], [1120, 705], [780, 690], [1180, 710]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="22" ry="14" fill="#E2622C" stroke="${C.ink}" stroke-width="3" class="pop" style="animation-delay:${i * .12}s"/>`).join("")}<path d="M760 640 q200 70 460 70 q-200 30 -460 -10z" fill="#C9461C" opacity=".8"/>`,
+  "Straight from the horse's mouth": () => `${sky()}${ground()}<g transform="translate(700 480) scale(-1.2 1.2)">${horse(0, 0, 1)}</g><path d="M990 420 H1180" stroke="${C.yellow}" stroke-width="14" stroke-dasharray="30 18" class="dashmove"/>${bubble(1360, 330, 380, 170, "NEIGH!", 60, "left")}`,
+  "Take it with a pinch of salt": () => `${sky("#2B3F6E", "#152246")}<rect x="380" y="520" width="720" height="300" fill="${C.white}" stroke="${C.ink}" stroke-width="7" transform="rotate(-4 740 670)"/><text x="740" y="620" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="64" fill="${C.ink}" transform="rotate(-4 740 670)">DAILY NEWS</text><path d="M440 660 h600 M440 700 h600 M440 740 h420" stroke="${C.grey}" stroke-width="14" transform="rotate(-4 740 670)"/><g transform="translate(1000 230)"><path d="M0 0 q60 -60 120 0 q20 80 -60 90 q-80 -10 -60 -90z" fill="${C.skin}" stroke="${C.ink}" stroke-width="6"/><path d="M40 40 q20 30 40 0" stroke="${C.ink}" stroke-width="5" fill="none"/></g>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${1040 + (i % 4) * 14 - 20}" y="330" width="10" height="10" fill="${C.white}" class="fall2" style="animation-delay:${i * .2}s"/>`).join("")}${label(1300, 200, "PINCH", 50, C.yellow)}`,
+  "Walking on eggshells": () => `${sky()}${ground()}${[300, 480, 660, 840, 1020, 1200, 1380].map((x, i) => `<path transform="translate(${x} 770)" d="M-50 0 l14 -40 l14 26 l16 -34 l14 30 l16 -26 l14 44z" fill="#FFF3DE" stroke="${C.ink}" stroke-width="4"/>`).join("")}<g class="tiptoe">${pip(800, 600, 1.1, { mood: "wince", arms: "out" })}</g>${label(800, 330, "OUCH!", 70, C.yellow, 'class="pulse"')}`
+};
+
+</script>
+<script>
+"use strict";
+const SB = { url: "https://duvxykqlrekqhfvsvnrj.supabase.co", key: "sb_publishable_llHxDDCcByPpdbi5G2Hqtg_DqGcnuHn" };
+const JOIN_URL = "lab.mathsforensics.com/lab/phrases";
+const BONUS = ["Every cloud has a silver lining", "Light at the end of the tunnel", "Putting all your eggs in one basket", "Straight from the horse's mouth", "Skeleton in the closet"];
+const MAIN = Object.keys(SCENES).filter(k => !BONUS.includes(k));
+const VALUES = [100, 100, 200, 200, 300];
+const PER_ROUND = 7, ROUNDS = 5, TEAM_CAP = 2;
+const COLS = ["#FF5A6E", "#00FCF1", "#FFD84D", "#3DDC84"];
+const TEAM_NAMES = ["The Red Herrings", "The Blue Moons", "The Golden Geese", "The Green Envies"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const words = s => s.replace(/[?']/g, "").split(/\s+/).length;
+let sbc = null; const sb = () => sbc || (sbc = window.supabase.createClient(SB.url, SB.key, { realtime: { params: { eventsPerSecond: 20 } } }));
+const ss = { get: k => { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- sound ---------- */
+let AC = null;
+function tone(f, d = .18, type = "square", v = .12, when = 0) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d); } catch (e) {} }
+const SFX = {
+  buzz: i => { const f = [330, 440, 520, 260][i] || 400; tone(f, .35, "sawtooth", .16); tone(f * 1.5, .35, "square", .06); },
+  right: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, "triangle", .16, i * .11)),
+  wrong: () => { tone(160, .5, "sawtooth", .16); tone(120, .6, "square", .08, .05); },
+  tick: () => tone(880, .05, "sine", .08),
+  fanfare: () => [392, 523, 659, 784, 659, 1047].forEach((f, i) => tone(f, .28, "triangle", .15, i * .14))
+};
+
+/* =====================================================================
+   QUIZMASTER (laptop on the TV)
+   ===================================================================== */
+const H = { teams: [], players: {}, phase: "setup", round: 0, qi: 0, order: [], bonusOrder: [], buzz: null, locked: [], open: false, covered: [], bonusDone: false, bonusTry: false, ch: null, code: "", msg: "", timer: null, lastBuzzT: 0 };
+
+function hostSetup() {
+  const saved = ss.get("pf.teams");
+  const n = saved ? saved.length : 3;
+  $("#root").innerHTML = `<div class="page">
+    <h1 style="font-size:30px">The Phrase Files</h1>
+    <p class="muted">Buzz on your phone, then type the phrase. ${MAIN.length + BONUS.length} animated phrases, ${ROUNDS} rounds, a bonus board every round.</p>
+    <div class="card"><h3 style="font-size:18px">Teams</h3><p class="muted" style="margin:4px 0 8px">Up to ${TEAM_CAP} phones per team.</p>
+      <div class="row" style="margin-bottom:10px">${[2, 3, 4].map(k => `<button class="btn ${k === n ? "" : "ghost"}" data-n="${k}">${k} teams</button>`).join("")}</div>
+      <div id="tnames">${Array.from({ length: n }, (_, i) => `<div class="teamin"><span class="dot" style="background:${COLS[i]}"></span><input value="${esc((saved && saved[i]) || TEAM_NAMES[i])}" maxlength="22" aria-label="Team ${i + 1} name"></div>`).join("")}</div>
+    </div>
+    <button class="btn apr" id="open" style="width:100%;font-size:20px">Open the game and get a code</button>
+    <p class="muted" style="margin-top:18px">Put this laptop on the TV. Players open <b>${JOIN_URL}</b> on their phones. You can mark answers with the keyboard, or open the same page on your own phone and choose <b>I'm the quizmaster</b> to get a remote with the answers on it.</p>
+    <p style="margin-top:18px"><a href="?" class="muted">← Back</a></p></div>`;
+  document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { ss.set("pf.teams", [...document.querySelectorAll("#tnames input")].map(i => i.value).concat(TEAM_NAMES).slice(0, +b.dataset.n)); hostSetup(); });
+  $("#open").onclick = () => {
+    const names = [...document.querySelectorAll("#tnames input")].map((i, k) => i.value.trim() || TEAM_NAMES[k]);
+    ss.set("pf.teams", names);
+    H.teams = names.map((name, i) => ({ name, col: COLS[i], score: 0 }));
+    H.order = shuffle(MAIN); H.bonusOrder = shuffle(BONUS);
+    H.code = String(Math.floor(100000 + Math.random() * 900000));
+    hostConnect(); H.phase = "lobby"; draw();
+  };
+}
+function hostConnect() {
+  const ch = sb().channel("pf-" + H.code, { config: { broadcast: { self: false }, presence: { key: "host" } } });
+  H.ch = ch;
+  ch.on("broadcast", { event: "join" }, ({ payload: p }) => {
+    if (!p || !p.id || !H.teams[p.team]) return;
+    const onTeam = Object.values(H.players).filter(x => x.team === p.team && x.id !== p.id).length;
+    if (onTeam >= TEAM_CAP && !(H.players[p.id] && H.players[p.id].team === p.team)) { ch.send({ type: "broadcast", event: "full", payload: { id: p.id } }); return; }
+    H.players[p.id] = { id: p.id, name: String(p.name || "Player").slice(0, 16), team: p.team };
+    push(); draw();
+  }).on("broadcast", { event: "leave" }, ({ payload: p }) => { if (p && H.players[p.id]) { delete H.players[p.id]; push(); draw(); } })
+    .on("broadcast", { event: "buzz" }, ({ payload: p }) => onBuzz(p))
+    .on("broadcast", { event: "answer" }, ({ payload: p }) => onAnswer(p))
+    .on("broadcast", { event: "cmd" }, ({ payload: p }) => { if (p && p.code === H.code) cmd(p.c); })
+    .on("broadcast", { event: "hi" }, () => push())
+    .subscribe(s => { if (s === "SUBSCRIBED") { ch.track({ role: "host" }); push(); } });
+  clearInterval(H.beat); H.beat = setInterval(push, 2500);
+  window.onbeforeunload = () => "Leaving ends the game.";
+}
+const curPhrase = () => H.phase === "bonus" || H.phase === "bonusreveal" || H.bonusTry ? H.bonusOrder[H.round] : H.order[H.round * PER_ROUND + H.qi];
+function push() {
+  if (!H.ch) return;
+  const ans = ["puzzle", "reveal", "bonus", "bonuspick", "bonusreveal"].includes(H.phase) ? curPhrase() : "";
+  H.ch.send({ type: "broadcast", event: "state", payload: {
+    phase: H.phase, open: H.open, buzz: H.buzz, locked: H.locked, round: H.round + 1, q: H.qi + 1, val: VALUES[H.round] || 0, bonusTry: H.bonusTry,
+    teams: H.teams.map(t => ({ name: t.name, col: t.col, score: t.score })), roster: Object.values(H.players).map(p => [p.id, p.team, p.name]), ans, words: ans ? words(ans) : 0, covered: H.covered.length, typed: H.typed, left: H.buzz && H.typed == null ? Math.max(0, Math.round((H.deadline - Date.now()) / 1000)) : 0
+  } });
+}
+function onBuzz(p) {
+  const pl = p && H.players[p.id];
+  if (!pl || !H.open || H.buzz) return;
+  if (H.locked.includes(pl.team)) return;
+  if (H.bonusTry && pl.team !== H.bonusTeam) return;
+  H.buzz = { team: pl.team, name: pl.name, id: pl.id }; H.open = false; H.lastBuzzT = Date.now(); H.typed = null;
+  clearInterval(H.timer); SFX.buzz(pl.team); armAnswer(); push(); draw();
+}
+const ANSWER_SECS = 20;
+function armAnswer() {
+  H.deadline = Date.now() + ANSWER_SECS * 1000; clearTimeout(H.ansT);
+  const b = H.buzz; H.ansT = setTimeout(() => { if (H.buzz === b && H.typed == null) { H.typed = "(out of time)"; cmd("no"); } }, ANSWER_SECS * 1000 + 1500);
+}
+const norm = t => String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+function matches(t, phrase) {
+  const a = norm(t).replace(/ /g, ""), b = norm(phrase).replace(/ /g, "");
+  if (!a) return false;
+  return a === b || lev(a, b) <= Math.max(1, Math.floor(b.length * .12));
+}
+function onAnswer(p) {
+  if (!p || !H.buzz || H.typed != null) return;
+  const pl = H.players[p.id]; if (!pl || pl.team !== H.buzz.team) return;
+  if (H.buzz.id && H.buzz.id !== p.id) return;
+  clearTimeout(H.ansT);
+  H.typed = String(p.text || "").slice(0, 80); if (!H.buzz.name) H.buzz.name = pl.name;
+  if (H.typed === "(pass)" || H.typed === "(out of time)") { cmd("no"); return; }
+  if (matches(H.typed, curPhrase())) { cmd("yes"); return; }
+  push(); draw();
+}
+function startPuzzle() { H.phase = "puzzle"; H.typed = null; H.buzz = null; H.locked = []; H.open = true; H.bonusTry = false; H.msg = ""; push(); draw(); }
+function startBonusBoard() {
+  H.phase = "bonus"; H.buzz = null; H.locked = []; H.open = true; H.bonusTry = false; push(); draw();
+  clearInterval(H.timer);
+  H.timer = setInterval(() => { if (H.buzz || !H.covered.length) { if (!H.covered.length) clearInterval(H.timer); return; } removeSquare(); }, 3200);
+}
+function removeSquare() { if (!H.covered.length) return; const i = Math.floor(Math.random() * H.covered.length); H.covered.splice(i, 1); SFX.tick(); push(); draw(); }
+function cmd(c) {
+  const ph = H.phase;
+  if (c === "yes" || c === "no" || c === "reveal") clearTimeout(H.ansT);
+  if (c === "next") {
+    if (ph === "lobby") { H.round = 0; H.qi = 0; H.covered = [0, 1, 2, 3, 4, 5, 6, 7, 8]; H.bonusDone = false; H.phase = "roundintro"; push(); draw(); return; }
+    if (ph === "roundintro") return startPuzzle();
+    if (ph === "reveal") {
+      if (H.lastWin != null && !H.bonusDone) { H.phase = "bonuspick"; H.bonusTry = true; H.bonusTeam = H.lastWin; H.open = false; H.buzz = { team: H.lastWin, name: "", id: "" }; H.typed = null; removeSquare(); armAnswer(); push(); draw(); return; }
+      return nextPuzzle();
+    }
+    if (ph === "bonuspick") { H.bonusTry = false; return nextPuzzle(); }
+    if (ph === "bonusreveal") { if (H.bonusMid && H.qi + 1 < PER_ROUND) { H.bonusMid = false; return nextPuzzle(); } H.bonusMid = false; return endRound(); }
+    if (ph === "scores") { if (H.round + 1 >= ROUNDS) { H.phase = "final"; SFX.fanfare(); push(); draw(); return; } H.round++; H.qi = 0; H.covered = [0, 1, 2, 3, 4, 5, 6, 7, 8]; H.bonusDone = false; H.phase = "roundintro"; push(); draw(); return; }
+    if (ph === "puzzle" && !H.buzz) return cmd("reveal");
+    if (ph === "bonus" && !H.buzz) return cmd("reveal");
+    return;
+  }
+  if (c === "yes" && H.buzz) {
+    const t = H.teams[H.buzz.team];
+    if (ph === "puzzle") { t.score += VALUES[H.round]; H.lastWin = H.buzz.team; H.winName = t.name; H.phase = "reveal"; H.open = false; SFX.right(); push(); draw(); return; }
+    if (ph === "bonuspick" || ph === "bonus") { H.bonusMid = ph === "bonuspick"; const pts = 100 * Math.max(1, H.covered.length) + VALUES[H.round]; t.score += pts; H.bonusPts = pts; H.winName = t.name; H.bonusDone = true; H.bonusTry = false; H.covered = []; clearInterval(H.timer); H.phase = "bonusreveal"; SFX.fanfare(); push(); draw(); return; }
+  }
+  if (c === "no" && H.buzz) {
+    SFX.wrong();
+    if (ph === "bonuspick") { H.bonusTry = false; H.buzz = null; H.typed = null; return nextPuzzle(); }
+    H.locked.push(H.buzz.team); H.buzz = null; H.typed = null;
+    if (H.locked.length >= H.teams.length) { H.open = false; H.msg = "Nobody got it. Press R to reveal."; } else { H.open = true; }
+    if (ph === "bonus" && H.open) { clearInterval(H.timer); H.timer = setInterval(() => { if (H.buzz || !H.covered.length) return; removeSquare(); }, 3200); }
+    push(); draw(); return;
+  }
+  if (c === "reveal") {
+    if (ph === "puzzle") { H.lastWin = null; H.winName = ""; H.phase = "reveal"; H.open = false; H.buzz = null; push(); draw(); return; }
+    if (ph === "bonus") { clearInterval(H.timer); H.covered = []; H.winName = ""; H.bonusPts = 0; H.bonusDone = true; H.phase = "bonusreveal"; H.open = false; H.buzz = null; push(); draw(); return; }
+  }
+  if (c === "square" && (ph === "bonus" || ph === "bonuspick")) removeSquare();
+}
+function nextPuzzle() {
+  H.lastWin = null;
+  if (H.qi + 1 < PER_ROUND) { H.qi++; return startPuzzle(); }
+  if (!H.bonusDone) return startBonusBoard();
+  endRound();
+}
+function endRound() { clearInterval(H.timer); H.phase = "scores"; H.buzz = null; H.open = false; push(); draw(); }
+
+function sceneSvg(name, withGrid) {
+  const g = withGrid ? `<div class="grid9">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<div class="sq${H.covered.includes(i) ? "" : " gone"}">${i + 1}</div>`).join("")}</div>` : "";
+  return `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Picture puzzle">${SCENES[name]()}</svg>${g}`;
+}
+function teamsBar() {
+  return `<div class="teams">${H.teams.map((t, i) => {
+    const pl = Object.values(H.players).filter(p => p.team === i).map(p => esc(p.name)).join(" · ");
+    const bz = H.buzz && H.buzz.team === i;
+    return `<div class="tm${bz ? " buzz" : ""}${H.locked.includes(i) ? " out" : ""}" style="border-color:${t.col}">${bz ? `<span class="tag">${H.buzz.name ? esc(H.buzz.name) + " buzzed!" : "Bonus guess"}</span>` : ""}<div class="nm" style="color:${t.col}">${esc(t.name)}</div><div class="sc">${t.score}</div><div class="pl">${pl || "no phones yet"}</div></div>`;
+  }).join("")}</div>`;
+}
+function typedLine() {
+  const t = H.teams[H.buzz.team], who = H.buzz.name ? esc(H.buzz.name) : esc(t.name);
+  if (H.typed == null) return `<b style="color:${t.col}">${who}</b> is typing…`;
+  return `<b style="color:${t.col}">${who}:</b>&nbsp;<span style="color:var(--text)">“${esc(H.typed)}”</span>&nbsp;<span class="muted">· Y or N?</span>`;
+}
+setInterval(() => { if (H.buzz && H.typed == null && ["puzzle", "bonus", "bonuspick"].includes(H.phase)) { const b = document.querySelector(".banner"); if (b) b.innerHTML = typedLine() + ` <span class="muted">${Math.max(0, Math.round((H.deadline - Date.now()) / 1000))}s</span>`; } }, 500);
+function revealWords(s) { return s.split(" ").map((w, i) => `<span style="animation-delay:${i * .12}s">${esc(w)}</span>`).join(" "); }
+function draw() {
+  const ph = H.phase;
+  if (ph === "setup") return hostSetup();
+  let inner = "";
+  const top = `<div class="top"><div class="logo">THE PHRASE <b>FILES</b></div><div class="round">${ph === "lobby" ? "GAME CODE " + H.code : ph === "final" ? "FINAL SCORES" : `ROUND ${H.round + 1} OF ${ROUNDS} · ${["bonus", "bonuspick", "bonusreveal"].includes(ph) ? "BONUS BOARD" : `PHRASE ${H.qi + 1} OF ${PER_ROUND} · ${VALUES[H.round]} POINTS`}`}</div></div>`;
+  const keys = `<div class="keys"><kbd>Space</kbd> next · <kbd>Y</kbd> right · <kbd>N</kbd> wrong · <kbd>R</kbd> reveal · <kbd>S</kbd> open a square · <kbd>F</kbd> full screen</div>`;
+  if (ph === "lobby") {
+    inner = `<div class="full"><h1>Join on your phone</h1><div class="url">${JOIN_URL}</div><div class="code">${H.code}</div>
+      <div class="roster">${H.teams.map((t, i) => { const ps = Object.values(H.players).filter(p => p.team === i); return `<div class="rs" style="border-color:${t.col}"><h3 style="color:${t.col}">${esc(t.name)}</h3>${ps.map(p => `<p>📱 ${esc(p.name)}</p>`).join("") || `<p class="muted">waiting…</p>`}<p class="muted" style="font-size:.9em">${ps.length} of ${TEAM_CAP}</p></div>`; }).join("")}</div>
+      <p class="muted" style="font-size:1.3em">Press <b>Space</b> to start.</p></div>`;
+  } else if (ph === "roundintro") {
+    inner = `<div class="full"><h1>Round <em>${H.round + 1}</em></h1><p style="font-size:1.8em">${PER_ROUND} phrases at <b style="color:var(--yellow)">${VALUES[H.round]} points</b> each.</p><p class="muted" style="font-size:1.3em">Get one right and you win a square off the Bonus Board, and a guess at the hidden phrase.</p></div>`;
+  } else if (ph === "puzzle" || ph === "reveal") {
+    const nm = curPhrase();
+    inner = `<div class="scene">${sceneSvg(nm)}${ph === "reveal" ? `<div class="reveal"><div><h2>${revealWords(nm)}</h2><div class="who">${H.winName ? esc(H.winName) + " +" + VALUES[H.round] : "Nobody got it"}</div></div></div>` : ""}</div>
+      <div class="banner">${ph === "puzzle" ? (H.buzz ? typedLine() : esc(H.msg || `Buzz in when you know it · ${words(nm)} words`)) : (H.lastWin != null && !H.bonusDone ? "Space: go to the Bonus Board" : "Space: next phrase")}</div>${teamsBar()}`;
+  } else if (ph === "bonuspick") {
+    const t = H.teams[H.bonusTeam];
+    inner = `<div class="scene">${sceneSvg(H.bonusOrder[H.round], true)}</div><div class="banner"><span>${H.typed != null ? typedLine() : `<b style="color:${t.col}">${esc(t.name)}</b>: one square off. Type the bonus phrase on your phone, or skip.`}</span></div>${teamsBar()}`;
+  } else if (ph === "bonus" || ph === "bonusreveal") {
+    const nm = H.bonusOrder[H.round];
+    inner = `<div class="scene">${sceneSvg(nm, ph === "bonus")}${ph === "bonusreveal" ? `<div class="reveal"><div><h2>${revealWords(nm)}</h2><div class="who">${H.winName ? esc(H.winName) + " +" + H.bonusPts : "The bonus got away"}</div></div></div>` : ""}</div>
+      <div class="banner">${ph === "bonus" ? (H.buzz ? typedLine() : esc(H.msg || `BONUS BOARD · squares open by themselves · buzz in! · ${words(nm)} words`)) : (H.bonusMid && H.qi + 1 < PER_ROUND ? "Space: next phrase" : "Space: scores")}</div>${teamsBar()}`;
+  } else if (ph === "scores" || ph === "final") {
+    const ranked = H.teams.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score);
+    inner = `<div class="full"><h1>${ph === "final" ? `<em>${esc(ranked[0].name)}</em> win!` : `After round ${H.round + 1}`}</h1><div class="board">${ranked.map((t, k) => `<div style="border-left:.3em solid ${t.col}"><span>${k + 1}. ${esc(t.name)}</span><b style="color:var(--yellow)">${t.score}</b></div>`).join("")}</div><p class="muted" style="font-size:1.3em">${ph === "final" ? "Thanks for playing The Phrase Files." : "Press Space for the next round."}</p></div>`;
+  }
+  $("#root").innerHTML = `<div id="tv"><div id="stage">${top}${inner}${keys}</div></div>`;
+}
+function hostKeys(e) {
+  if (H.phase === "setup" || e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (k === " " || k === "enter") { e.preventDefault(); cmd("next"); }
+  else if (k === "y") cmd("yes"); else if (k === "n") cmd("no"); else if (k === "r") cmd("reveal"); else if (k === "s") cmd("square");
+  else if (k === "f") { const d = document.documentElement; if (!document.fullscreenElement) d.requestFullscreen && d.requestFullscreen(); else document.exitFullscreen(); }
+}
+
+/* =====================================================================
+   PHONES: players and the quizmaster's remote
+   ===================================================================== */
+const P = { id: (ss.get("pf.me") || {}).id || Math.random().toString(36).slice(2, 10), name: "", code: "", team: null, ch: null, st: null, master: false, heard: false };
+function phoneStart(asMaster) {
+  P.master = !!asMaster;
+  const me = ss.get("pf.me");
+  $("#root").innerHTML = `<div class="page">
+    <h1 style="font-size:26px">The Phrase Files</h1>
+    <p class="muted">${P.master ? "Quizmaster remote: see each answer and mark it from your phone." : "Type the code on the TV."}</p>
+    <div class="card"><label class="muted" for="code">Game code</label><input id="code" inputmode="numeric" maxlength="6" placeholder="123456" value="${me && me.code ? me.code : ""}" style="font:700 30px var(--fm);letter-spacing:.3em;text-align:center;margin:6px 0 14px">
+      ${P.master ? "" : `<label class="muted" for="nm">Your name</label><input id="nm" maxlength="16" placeholder="e.g. Auntie Sue" value="${me && me.name ? esc(me.name) : ""}" style="margin-top:6px">`}
+      <button class="btn apr" id="go" style="width:100%;margin-top:16px;font-size:20px">${P.master ? "Open the remote" : "Join"}</button><p id="err" style="color:var(--red);min-height:22px"></p></div>
+    <p class="muted"><a href="?" class="muted">← Back</a></p></div>`;
+  $("#code").oninput = e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+  $("#go").onclick = () => {
+    const c = $("#code").value, n = P.master ? "Quizmaster" : $("#nm").value.trim();
+    if (c.length !== 6) { $("#err").textContent = "The code has 6 digits."; return; }
+    if (!n) { $("#err").textContent = "Type your name."; return; }
+    P.code = c; P.name = n; ss.set("pf.me", { id: P.id, code: c, name: n, team: me && me.code === c ? me.team : null });
+    $("#go").disabled = true; $("#go").textContent = "Connecting…";
+    phoneConnect();
+    setTimeout(() => { if (!P.heard) { $("#err").textContent = "No game found with that code. Check it on the TV."; $("#go").disabled = false; $("#go").textContent = "Try again"; try { sb().removeChannel(P.ch); } catch (e) {} P.ch = null; } }, 7000);
+  };
+}
+function phoneConnect() {
+  const ch = sb().channel("pf-" + P.code, { config: { broadcast: { self: false }, presence: { key: P.id } } });
+  P.ch = ch;
+  ch.on("broadcast", { event: "state" }, ({ payload }) => { const first = !P.heard; P.heard = true; const prev = P.st; P.st = payload; if (first) { const me = ss.get("pf.me"); if (!P.master && me && me.team != null && payload.teams[me.team]) { P.team = me.team; sendJoin(); } } onState(prev); })
+    .on("broadcast", { event: "full" }, ({ payload }) => { if (payload && payload.id === P.id) { P.team = null; P.fullMsg = "That team already has 2 phones. Pick another."; phoneDraw(); } })
+    .subscribe(s => { if (s === "SUBSCRIBED") { ch.track({ role: P.master ? "master" : "player" }); ch.send({ type: "broadcast", event: "hi", payload: {} }); } });
+  clearInterval(P.beat); P.beat = setInterval(() => { if (P.team != null && P.st && !inRoster()) sendJoin(); }, 4000);
+}
+const inRoster = () => P.st && P.st.roster.some(r => r[0] === P.id && r[1] === P.team);
+function sendJoin() { P.ch.send({ type: "broadcast", event: "join", payload: { id: P.id, name: P.name, team: P.team } }); const me = ss.get("pf.me") || {}; me.team = P.team; ss.set("pf.me", me); }
+function onState(prev) {
+  const s = P.st;
+  if (!P.master && prev && s.buzz && (!prev.buzz) && s.buzz.team === P.team && navigator.vibrate) navigator.vibrate(200);
+  phoneDraw();
+}
+function phoneDraw() {
+  const s = P.st; if (!s) return;
+  if (P.master) return masterDraw();
+  const myTurn = P.team != null && s.buzz && s.buzz.team === P.team && s.typed == null && (s.buzz.id ? s.buzz.id === P.id : s.phase === "bonuspick") && ["puzzle", "bonus", "bonuspick"].includes(s.phase);
+  if (myTurn) {
+    const k = s.phase + s.round + s.q + (s.buzz.id || "b");
+    if (P.typeKey === k && $("#ans")) return;
+    P.typeKey = k; P.typeEnd = Date.now() + (s.left || 20) * 1000;
+    const t = s.teams[P.team];
+    $("#root").innerHTML = `<div class="phone" style="background:linear-gradient(180deg,${t.col}44,transparent 50%)"><div class="hd"><span style="color:${t.col}">${esc(t.name.toUpperCase())}</span><span id="cd">20s</span></div>
+      <h2 style="font-size:24px;margin:22px 0 6px">${s.phase === "bonuspick" ? "Bonus guess! What's the hidden phrase?" : "You buzzed! What's the phrase?"}</h2><p class="muted" style="margin:0 0 14px">${s.words} words</p>
+      <form id="af" autocomplete="off"><input id="ans" autocapitalize="sentences" autocomplete="off" spellcheck="false" placeholder="Type it here" maxlength="80"><button class="btn apr" style="width:100%;margin-top:14px;font-size:22px">Send</button></form>
+      ${s.phase === "bonuspick" ? `<button class="btn ghost" id="skip" style="width:100%;margin-top:12px">Pass</button>` : ""}</div>`;
+    const send = txt => { P.typeKey = k + "sent"; P.ch.send({ type: "broadcast", event: "answer", payload: { id: P.id, text: txt } }); $("#root").innerHTML = `<div class="phone"><div class="bz"><div class="stat">Sent! Look at the TV.</div></div></div>`; };
+    $("#af").onsubmit = e => { e.preventDefault(); const v = $("#ans").value.trim(); if (v) send(v); };
+    if ($("#skip")) $("#skip").onclick = () => send("(pass)");
+    setTimeout(() => $("#ans") && $("#ans").focus(), 50);
+    clearInterval(P.cdT); P.cdT = setInterval(() => { const c = $("#cd"); if (!c) return clearInterval(P.cdT); const l = Math.max(0, Math.round((P.typeEnd - Date.now()) / 1000)); c.textContent = l + "s"; if (!l) { clearInterval(P.cdT); const v = $("#ans") && $("#ans").value.trim(); send(v || "(out of time)"); } }, 250);
+    return;
+  }
+  if (P.typeKey && !P.typeKey.endsWith("sent") && $("#ans")) P.typeKey = "";
+  if (P.team == null || !s.teams[P.team]) {
+    $("#root").innerHTML = `<div class="page"><h1 style="font-size:24px">Pick your team</h1><p class="muted">Hi ${esc(P.name)}. Up to ${TEAM_CAP} phones per team.</p>${P.fullMsg ? `<p style="color:var(--red)">${esc(P.fullMsg)}</p>` : ""}
+      ${s.teams.map((t, i) => { const n = s.roster.filter(r => r[1] === i).length; return `<button class="pick" data-t="${i}" ${n >= TEAM_CAP ? "disabled" : ""} style="border-color:${t.col}"><span class="dot" style="background:${t.col}"></span><b>${esc(t.name)}</b><span class="muted">${n}/${TEAM_CAP}</span></button>`; }).join("")}</div>`;
+    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { P.team = +b.dataset.t; P.fullMsg = ""; sendJoin(); phoneDraw(); });
+    return;
+  }
+  const t = s.teams[P.team], me = inRoster();
+  const live = ["puzzle", "bonus"].includes(s.phase) || (s.phase === "bonuspick");
+  const locked = s.locked.includes(P.team);
+  let msg = "", can = false;
+  if (!me) msg = "Joining…";
+  else if (s.phase === "lobby") msg = "You're in! Watch the TV.";
+  else if (s.phase === "roundintro") msg = `Round ${s.round} is about to start.`;
+  else if (s.phase === "puzzle" || s.phase === "bonus") {
+    if (s.buzz) msg = s.typed != null ? `${esc(s.buzz.name || s.teams[s.buzz.team].name)} typed “${esc(s.typed)}”. Quizmaster deciding…` : s.buzz.team === P.team ? `${esc(s.buzz.name)} is typing for your team!` : `${esc(s.teams[s.buzz.team].name)} buzzed`;
+    else if (locked) msg = "Wrong answer. Wait for the next one.";
+    else if (s.open) { msg = s.phase === "bonus" ? "BONUS BOARD! Buzz when you know it." : "Buzz when you know it!"; can = true; }
+    else msg = "Watch the TV…";
+  } else if (s.phase === "bonuspick") msg = s.typed != null ? `Bonus guess: “${esc(s.typed)}”` : s.buzz && s.buzz.team === P.team ? "Your team's bonus guess!" : "Bonus guess for another team…";
+  else if (s.phase === "reveal" || s.phase === "bonusreveal") msg = "Answer on the TV";
+  else if (s.phase === "scores") msg = "Scores on the TV";
+  else if (s.phase === "final") msg = "Game over! Thanks for playing.";
+  $("#root").innerHTML = `<div class="phone" style="background:linear-gradient(180deg,${t.col}33,transparent 40%)">
+    <div class="hd"><span style="color:${t.col}">${esc(t.name.toUpperCase())}</span><span>${t.score} PTS</span></div>
+    <div class="bz"><button class="bzb" id="bz" style="background:${t.col}" ${can ? "" : "disabled"}>BUZZ</button></div>
+    <div class="stat">${msg}</div>
+    <p class="muted" style="text-align:center;font-size:14px;margin:6px 0 0">${esc(P.name)} · <a href="#" id="sw" class="muted">change team</a></p></div>`;
+  const bz = $("#bz");
+  const go = e => { e.preventDefault(); if (bz.disabled) return; bz.disabled = true; P.ch.send({ type: "broadcast", event: "buzz", payload: { id: P.id, t: Date.now() } }); if (navigator.vibrate) navigator.vibrate(60); };
+  bz.addEventListener("pointerdown", go);
+  $("#sw").onclick = e => { e.preventDefault(); P.ch.send({ type: "broadcast", event: "leave", payload: { id: P.id } }); P.team = null; const me = ss.get("pf.me") || {}; me.team = null; ss.set("pf.me", me); phoneDraw(); };
+  if (live && "wakeLock" in navigator && !P.wl) navigator.wakeLock.request("screen").then(w => P.wl = w).catch(() => {});
+}
+function masterDraw() {
+  const s = P.st;
+  const btn = (c, label, cls = "") => `<button class="btn ${cls}" data-c="${c}">${label}</button>`;
+  const bz = s.buzz ? `<p style="text-align:center;font:800 20px var(--fd);color:${s.teams[s.buzz.team].col}">${esc(s.buzz.name || s.teams[s.buzz.team].name)} ${s.typed != null ? "typed:" : s.buzz.name ? "is typing…" : "has a bonus guess"}</p>${s.typed != null ? `<p style="text-align:center;font:700 24px var(--fb)">“${esc(s.typed)}”</p>` : ""}` : `<p class="muted" style="text-align:center">${s.open ? "Waiting for a buzz…" : ""}</p>`;
+  $("#root").innerHTML = `<div class="page master"><div class="row" style="justify-content:space-between"><b style="font-family:var(--fm);color:var(--muted)">REMOTE · ${P.code}</b><span class="muted">Round ${s.round} · ${s.phase === "bonus" || s.phase === "bonuspick" ? "bonus" : "phrase " + s.q}</span></div>
+    <div class="card"><p class="muted" style="margin:0;text-align:center">Answer${s.words ? ` · ${s.words} words` : ""}</p><div class="ans">${esc(s.ans || "–")}</div>${bz}</div>
+    <div class="mbtns">${btn("yes", "✓ Right", "ok")}${btn("no", "✗ Wrong", "no")}${btn("reveal", "Reveal", "ghost")}${btn("next", "Next ▶", "apr")}</div>
+    ${s.phase === "bonus" || s.phase === "bonuspick" ? `<div class="mbtns" style="grid-template-columns:1fr">${btn("square", "Open a square", "ghost")}</div>` : ""}
+    <div class="card">${s.teams.map(t => `<div class="row" style="justify-content:space-between"><span style="color:${t.col};font-weight:700">${esc(t.name)}</span><b>${t.score}</b></div>`).join("")}</div></div>`;
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => P.ch.send({ type: "broadcast", event: "cmd", payload: { c: b.dataset.c, code: P.code } }));
+}
+
+/* ---------- start ---------- */
+function home() {
+  $("#root").innerHTML = `<div class="page" style="text-align:center;padding-top:8vh">
+    <svg viewBox="0 0 1600 900" style="width:100%;border-radius:18px;border:4px solid var(--apricot)">${SCENES["A bird in the hand"]()}</svg>
+    <h1 style="font-size:32px;margin-top:18px">The Phrase Files</h1>
+    <p class="muted">Guess the phrase from the picture. A Maths Forensics family game.</p>
+    <button class="btn apr" id="pj" style="width:100%;font-size:22px;margin-top:10px">Join a game on this phone</button>
+    <button class="btn ghost" id="ph" style="width:100%;margin-top:12px">Host on this laptop (the TV)</button>
+    <button class="btn ghost" id="pm" style="width:100%;margin-top:12px">I'm the quizmaster: remote on my phone</button></div>`;
+  $("#pj").onclick = () => phoneStart(false);
+  $("#ph").onclick = () => { H.phase = "setup"; draw(); };
+  $("#pm").onclick = () => phoneStart(true);
+}
+document.addEventListener("keydown", hostKeys);
+const q = new URLSearchParams(location.search);
+if (q.has("host")) { H.phase = "setup"; draw(); } else if (q.has("remote")) phoneStart(true); else if (q.has("join")) phoneStart(false); else home();
+</script>
+</body>
+</html>
